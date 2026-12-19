@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prateek Pathak (@prateekkevlog) — Official Vlog &amp; Analytics</title>
+  <meta
+    name="description"
+    content="Official full-stack website of Prateek Pathak (@prateekkevlog) from Jaunpur, UP (VBSPU). Channel growth analytics, live Instagram feed, vlogs, travel, lifestyle & tech."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/jpeg" href="assets/images/prateek-dp.jpg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Header with Real Logo -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand">
+        <img class="brand-logo" src="assets/images/prateek-dp.jpg" alt="Prateekkevlog Logo" />
+        <span id="navBrand">Prateekke<b>vlog</b></span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#analytics">Analytics</a></li>
+          <li><a href="#reels">Live Feed</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="/admin">Admin</a></li>
+        </ul>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme" title="Dark / Light Mode">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a
+          href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw=="
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-gold topbar-follow"
+          data-ig-link
+        >
+          Follow
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Front Page Hero: Real HD Photo + Real IG DP Logo -->
+    <section class="hero" id="home">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge-row">
+              <img src="assets/images/prateek-dp.jpg" alt="Prateekkevlog logo badge" />
+              <span id="heroBadgeText">@prateekkevlog · Official Channel</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span id="heroName">Prateek Pathak</span><br />
+              <span class="gold-text" id="heroBrand">Prateekkevlog.</span>
+            </h1>
+
+            <p class="hero-sub" id="heroBio">
+              Hello Everyone! Welcome to my official vlogging page — sharing Vlogs, Travel, Lifestyle &amp; Tech straight from Jaunpur (VBSPU).
+            </p>
+
+            <div class="hero-tags" id="heroTags">
+              <span class="chip gold">Vlogs</span>
+              <span class="chip gold">Travel</span>
+              <span class="chip gold">Lifestyle</span>
+              <span class="chip gold">Tech</span>
+              <span class="chip">Jaunpur, UP</span>
+              <span class="chip">VBSPU</span>
+            </div>
+
+            <div class="hero-ctas">
+              <a
+                href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw=="
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-gold"
+                data-ig-link
+              >
+                Follow on Instagram ↗
+              </a>
+              <a href="#analytics" class="btn btn-soft">View Stats &amp; Graph ↓</a>
+              <a href="mailto:karteekpathak@gmail.com" class="btn btn-soft" data-email-link>Email Me</a>
+            </div>
+
+            <div class="hero-quick-stats" id="heroStatsRow"></div>
+          </div>
+
+          <div class="hero-visual">
+            <img src="assets/images/prateek-hd-hero.jpg" alt="Prateek Pathak (@prateekkevlog)" />
+            <div class="hero-visual-scrim" aria-hidden="true"></div>
+            <div class="hero-visual-pill">
+              <span class="pulse-dot"></span>
+              <span id="heroPillHandle">@prateekkevlog</span>
+            </div>
+            <div class="hero-visual-stamp">
+              <img src="assets/images/prateek-dp.jpg" alt="Prateekkevlog official logo" />
+              <div>
+                <strong>Prateekke<span>vlog</span></strong>
+                <small id="heroStampMeta">Jaunpur · VBSPU</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Channel Analytics, Reach, Likes & Growth Graph (Powered by SQLite Backend) -->
+    <section class="section" id="analytics">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Channel Analytics &amp; Growth Graph</h2>
+            <p class="section-sub">Backend database se live synced Followers, Views, Reach, Likes &amp; har reel ka breakdown.</p>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center">
+            <div class="mode-switch" role="tablist" aria-label="Analytics data mode">
+              <button type="button" class="active" data-mode="real">Real Stats</button>
+              <button type="button" data-mode="demo">Demo Preview</button>
+            </div>
+            <a href="/admin" class="btn btn-gold btn-sm">Admin Dashboard →</a>
+          </div>
+        </div>
+
+        <div class="status-banner" id="analyticsNotice"></div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Graphs Row -->
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Growth Graph</h3>
+              <div class="metric-tabs" id="metricTabs">
+                <button type="button" class="metric-tab active" data-metric="followers">Followers</button>
+                <button type="button" class="metric-tab" data-metric="views">Views</button>
+                <button type="button" class="metric-tab" data-metric="reach">Reach</button>
+                <button type="button" class="metric-tab" data-metric="likes">Likes</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <svg class="chart-svg" id="growthChart" viewBox="0 0 640 250" role="img" aria-label="Channel growth chart"></svg>
+              <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Video Reach &amp; Views</h3>
+              <span style="font-size:0.74rem;color:var(--soft);font-family:var(--mono)" id="barModeLabel">REAL</span>
+            </div>
+            <div class="video-bars" id="videoBars"></div>
+          </div>
+        </div>
+
+        <!-- Per-Video Table with Real Backend Hearts & Comments -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Video / Post</th>
+                <th>Type</th>
+                <th class="num">Views</th>
+                <th class="num">Reach</th>
+                <th class="num">IG Likes</th>
+                <th class="num">Like Rate</th>
+                <th class="num">Support</th>
+              </tr>
+            </thead>
+            <tbody id="videoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Official Instagram Feed (100% Real ID Content) -->
+    <section class="section" id="reels">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Live Instagram Reels &amp; Posts</h2>
+            <p class="section-sub">Seedha <strong>@prateekkevlog</strong> ki original ID se — naye post dalte hi auto update hoga.</p>
+          </div>
+          <a
+            href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw=="
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-soft btn-sm"
+            data-ig-link
+          >
+            Open on Instagram ↗
+          </a>
+        </div>
+
+        <div class="ig-embed-shell">
+          <iframe
+            class="ig-embed-frame"
+            src="https://www.instagram.com/prateekkevlog/embed/"
+            title="Prateek Pathak (@prateekkevlog) live Instagram feed"
+            loading="lazy"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Creator with Official Intro Artwork -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-card">
+          <div class="about-photo">
+            <img src="assets/images/prateek-intro.jpg" alt="Prateek Pathak — Introducing PrateekkeVlog" />
+          </div>
+          <div class="about-body">
+            <h2 id="aboutHeading">Meet Prateek Pathak</h2>
+            <p>
+              Jaunpur (UP) se hoon aur VBSPU me padhta hoon. Apni Instagram journey par real vlogs, travel, lifestyle aur tech content banata hoon.
+            </p>
+            <div class="about-meta">
+              <div><strong>Channel:</strong> <span id="aboutChannel">Prateekkevlog (@prateekkevlog)</span></div>
+              <div><strong>City:</strong> <span id="aboutCity">Jaunpur, UP</span></div>
+              <div><strong>College:</strong> <span id="aboutCollege">VBSPU, Jaunpur</span></div>
+              <div><strong>Email:</strong> <a href="mailto:karteekpathak@gmail.com" style="color:var(--gold)" data-email-link data-email-text>karteekpathak@gmail.com</a></div>
+            </div>
+            <div style="margin-top:1.1rem;display:flex;flex-wrap:wrap;gap:0.55rem">
+              <a href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw==" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" data-ig-link>Instagram ↗</a>
+              <button type="button" class="btn btn-soft btn-sm" id="copyLinkBtn">Copy Profile Link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Backend Contact Form (Saves to SQLite Messages Table!) -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div>
+            <h2>Contact &amp; Collab</h2>
+            <p>
+              Collab, meetup ya koi vlog idea — message bhejein, seedha <strong>Admin Inbox</strong> mein save hoga! Ya direct <strong>karteekpathak@gmail.com</strong> par email karein.
+            </p>
+            <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:0.5rem">
+              <a href="mailto:karteekpathak@gmail.com" class="btn btn-soft btn-sm" data-email-link data-email-text>karteekpathak@gmail.com</a>
+              <a href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw==" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm" data-ig-link>Instagram DM ↗</a>
+            </div>
+          </div>
+          <form class="contact-form" id="contactForm">
+            <input class="input" type="text" id="msgName" placeholder="Aapka naam *" required />
+            <input class="input" type="email" id="msgEmail" placeholder="Aapka email (optional)" />
+            <textarea class="input" id="msgText" placeholder="Apna message ya collab idea likho... *" required></textarea>
+            <button type="submit" class="btn btn-gold" id="contactSubmitBtn">Send Message</button>
+            <div id="contactStatus" style="font-size:0.82rem;color:var(--green)"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="yearSpan">2026</span> <strong>Prateek Pathak</strong> (Prateekkevlog) · Jaunpur, UP · VBSPU</span>
+      <div class="footer-links">
+        <a href="mailto:karteekpathak@gmail.com" data-email-link data-email-text>karteekpathak@gmail.com</a>
+        <a href="https://www.instagram.com/prateekkevlog?evlk=MWJobXF2dnJtd2w5bw==" target="_blank" rel="noopener noreferrer" data-ig-link>Instagram ↗</a>
+        <a href="/admin">Admin Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Video Comments Modal (Backed by SQLite) -->
+  <div class="modal-backdrop" id="commentsModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:0.72rem;color:var(--gold);font-weight:700;text-transform:uppercase">Comments</div>
+          <h3 id="cmTitle"></h3>
+        </div>
+        <button type="button" class="icon-btn" id="cmClose" aria-label="Close">✕</button>
+      </div>
+
+      <div id="cmList" class="comment-list"></div>
+
+      <form class="contact-form" id="cmForm" style="margin-top:0.85rem">
+        <input class="input" id="cmAuthor" placeholder="Aapka naam *" maxlength="40" required />
+        <div style="display:flex;gap:0.5rem">
+          <input class="input" id="cmBody" placeholder="Comment likho... *" maxlength="300" required />
+          <button type="submit" class="btn btn-gold btn-sm">Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

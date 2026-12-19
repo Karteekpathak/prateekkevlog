@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Admin — Prateekkevlog (@prateekkevlog)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/jpeg" href="assets/images/prateek-dp.jpg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <img class="brand-logo" src="assets/images/prateek-dp.jpg" alt="Prateekkevlog" />
+        <span>Prateekke<b>vlog</b> <small style="color:var(--soft);font-weight:600">Admin</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-soft btn-sm">← Public Site</a>
+        <button type="button" class="btn btn-gold btn-sm" id="logoutBtn" style="display:none">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login View -->
+  <section class="admin-login-wrap" id="loginView">
+    <div class="admin-login-card">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.1rem">
+        <img src="assets/images/prateek-dp.jpg" alt="Logo" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--gold)" />
+        <div>
+          <h1 style="font-size:1.3rem;font-weight:800">Creator Admin Login</h1>
+          <p style="font-size:0.8rem;color:var(--muted)">@prateekkevlog · SQLite Backend</p>
+        </div>
+      </div>
+
+      <form class="contact-form" id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input class="input" type="email" id="loginEmail" value="karteekpathak@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input class="input" type="password" id="loginPassword" placeholder="Enter admin password" required />
+        </div>
+        <button type="submit" class="btn btn-gold" id="loginSubmitBtn">Sign In to Dashboard</button>
+        <div id="loginError" style="font-size:0.82rem;color:var(--pink)"></div>
+      </form>
+      <p style="font-size:0.75rem;color:var(--soft);margin-top:1rem">
+        First run password terminal output ya <code>data/.admin_credentials.txt</code> mein milega.
+      </p>
+    </div>
+  </section>
+
+  <!-- Authenticated Dashboard -->
+  <main class="container admin-shell" id="dashView" style="display:none">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">Creator Dashboard</h1>
+        <p class="section-sub">Signed in as <strong id="adminEmailLabel"></strong> · All changes persist in SQLite for every visitor.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+        <button type="button" class="btn btn-soft btn-sm" id="refreshPublicBtn">Refresh Public IG Counts</button>
+        <a href="/api/admin/export-csv" class="btn btn-soft btn-sm">Export CSV ↓</a>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab active" data-atab="stats">Analytics &amp; Snapshots</button>
+      <button type="button" class="admin-tab" data-atab="videos">Videos / Reels</button>
+      <button type="button" class="admin-tab" data-atab="messages">Inbox (<span id="msgCountBadge">0</span>)</button>
+      <button type="button" class="admin-tab" data-atab="comments">Comments</button>
+      <button type="button" class="admin-tab" data-atab="settings">Profile, API &amp; Password</button>
+    </div>
+
+    <!-- Tab 1: Stats -->
+    <section id="tab-stats">
+      <div class="admin-card">
+        <h3>Log Daily Snapshot &amp; Video Insights</h3>
+        <form class="contact-form" id="snapshotForm">
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.65rem">
+            <div class="field"><label>Date</label><input class="input" type="date" id="snapDate" required /></div>
+            <div class="field"><label>Followers</label><input class="input" type="number" min="0" id="snapFollowers" required /></div>
+            <div class="field"><label>Posts</label><input class="input" type="number" min="0" id="snapPosts" required /></div>
+            <div class="field"><label>Following</label><input class="input" type="number" min="0" id="snapFollowing" required /></div>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gold);margin-top:0.5rem">Per-Video Insights (Views / Reach / Likes)</div>
+          <div id="snapVideosList" style="display:grid;gap:0.55rem"></div>
+
+          <div style="margin-top:0.5rem">
+            <button type="submit" class="btn btn-gold">Save Snapshot to Database</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 2: Videos -->
+    <section id="tab-videos" style="display:none">
+      <div class="admin-card">
+        <h3>Add New Reel / Post</h3>
+        <form class="contact-form" id="addVideoForm">
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.65rem">
+            <div class="field"><label>Title *</label><input class="input" id="nvTitle" placeholder="e.g. Reel 6 — Jaunpur Trip" required /></div>
+            <div class="field">
+              <label>Type</label>
+              <select class="input" id="nvType"><option>Reel</option><option>Post</option><option>Short</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Instagram URL</label><input class="input" id="nvUrl" placeholder="https://www.instagram.com/reel/..." /></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.65rem">
+            <div class="field"><label>Views</label><input class="input" type="number" min="0" id="nvViews" value="0" /></div>
+            <div class="field"><label>Reach</label><input class="input" type="number" min="0" id="nvReach" value="0" /></div>
+            <div class="field"><label>Likes</label><input class="input" type="number" min="0" id="nvLikes" value="0" /></div>
+          </div>
+          <button type="submit" class="btn btn-gold">Add Video Entry</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>Existing Videos / Posts</h3>
+        <div id="adminVideosList" style="display:grid;gap:0.6rem"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Messages -->
+    <section id="tab-messages" style="display:none">
+      <div class="admin-card">
+        <h3>Contact Form Inbox</h3>
+        <div id="messagesList" style="display:grid;gap:0.75rem"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Comments -->
+    <section id="tab-comments" style="display:none">
+      <div class="admin-card">
+        <h3>Moderate Viewer Comments</h3>
+        <div id="adminCommentsList" style="display:grid;gap:0.6rem"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Settings -->
+    <section id="tab-settings" style="display:none">
+      <div class="admin-card">
+        <h3>Edit Channel Profile</h3>
+        <form class="contact-form" id="profileForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem">
+            <div class="field"><label>Full Name</label><input class="input" id="pfName" required /></div>
+            <div class="field"><label>Brand Name</label><input class="input" id="pfBrand" required /></div>
+            <div class="field"><label>Handle</label><input class="input" id="pfHandle" required /></div>
+            <div class="field"><label>Contact Email</label><input class="input" type="email" id="pfEmail" required /></div>
+            <div class="field"><label>City</label><input class="input" id="pfCity" required /></div>
+            <div class="field"><label>College</label><input class="input" id="pfCollege" required /></div>
+          </div>
+          <div class="field"><label>Instagram URL</label><input class="input" id="pfIgUrl" required /></div>
+          <div class="field"><label>Categories (comma separated)</label><input class="input" id="pfCats" placeholder="Vlogs, Travel, Lifestyle, Tech" /></div>
+          <div class="field"><label>Bio</label><textarea class="input" id="pfBio" rows="2"></textarea></div>
+          <button type="submit" class="btn btn-gold">Save Profile</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>Official Meta Instagram Graph API Sync</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.85rem">
+          Creator/Business account ke liye official <code>graph.instagram.com</code> API se real followers, views, reach aur likes auto-sync karein. Credentials <code>.env</code> mein bhi set kar sakte hain.
+        </p>
+        <form class="contact-form" id="metaApiForm">
+          <div class="field"><label>Instagram User ID</label><input class="input" id="apiUid" placeholder="178414..." /></div>
+          <div class="field"><label>Long-Lived Access Token</label><input class="input" type="password" id="apiTok" placeholder="IGQVJ..." /></div>
+          <button type="submit" class="btn btn-gold">Run Live API Sync</button>
+          <div id="apiSyncStatus" style="font-size:0.82rem;color:var(--muted)"></div>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>Change Admin Password</h3>
+        <form class="contact-form" id="pwForm">
+          <div class="field"><label>Current Password</label><input class="input" type="password" id="pwCur" required /></div>
+          <div class="field"><label>New Password (min 8 chars)</label><input class="input" type="password" id="pwNew" minlength="8" required /></div>
+          <button type="submit" class="btn btn-soft">Update Password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
