@@ -60,12 +60,13 @@
         if (live[k]) el.textContent = fmt(live[k]);
       });
 
-      // Gallery: always 3 different, best-performing reel photos (auto-updates
-      // as new reels come in, never repeats the same pic)
+      // Gallery: Prateek ki apni posted PHOTOS (video thumbnails nahi).
+      // Jab tak Instagram par photo posts nahi hain, site ki apni 3 alag
+      // photos dikhti hain; photo post aate hi khud unse badal jayengi.
       var galImgs = document.querySelectorAll(".gallery img");
       var galPicks = videos.slice()
-        .sort(function (a, b) { return (b.views || 0) - (a.views || 0); })
-        .filter(function (v) { return v.thumbnail_url; })
+        .filter(function (v) { return v.type === "Post" && v.thumbnail_url; })
+        .sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); })
         .slice(0, galImgs.length);
       galPicks.forEach(function (v, i) {
         galImgs[i].src = "/thumb/" + v.id;
