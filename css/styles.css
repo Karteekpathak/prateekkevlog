@@ -1814,9 +1814,9 @@ img { decoding: async; }
 
 /* Animated background — halka aur smooth (sirf transform, GPU par chalta hai) */
 body::before, body::after {
-  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; pointer-events: none;
   width: 55vmax; height: 55vmax; border-radius: 50%;
-  filter: blur(70px); opacity: .5; will-change: transform;
+  filter: blur(70px); opacity: .38; will-change: transform; z-index: 0;
 }
 body::before {
   top: -18vmax; left: -14vmax;
@@ -1840,7 +1840,7 @@ body::after {
 }
 /* Sunehre chamakte kan (stars) — upar halki si parat */
 .bg-stars {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
 }
 .bg-stars span {
   position: absolute; bottom: -12px; border-radius: 50%;
