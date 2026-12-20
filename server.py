@@ -36,7 +36,7 @@ _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS: Dict[str, deque] = defaultdict(deque)
 
 ALLOWED_STATIC_ROOTS = {"assets", "css", "js"}
-ALLOWED_STATIC_FILES = {"index.html", "admin.html", "manifest.json", "sw.js"}
+ALLOWED_STATIC_FILES = {"index.html", "admin.html", "portfolio.html", "manifest.json", "sw.js"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -166,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
             rel = "index.html"
         elif raw_path in ("/admin", "/admin/"):
             rel = "admin.html"
+        elif raw_path in ("/portfolio", "/portfolio/"):
+            rel = "portfolio.html"
         else:
             rel = raw_path.lstrip("/")
 
