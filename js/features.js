@@ -92,14 +92,133 @@
       var grid = document.getElementById("reelsGrid");
       if (grid) {
         grid.innerHTML = videos.map(function (v) {
-          return '<a class="reel-card" href="' + esc(v.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
+          return '<a class="reel-card" data-title="' + esc((v.title || "").toLowerCase()) + '" data-views="' + (v.views || 0) + '" href="' + esc(v.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
             (v.thumbnail_url
               ? '<img src="' + "/thumb/" + v.id + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
               : '<span class="reel-noimg">Prateekkevlog</span>') +
             '<span class="reel-meta"><strong>' + esc(v.title) + "</strong>" +
-            "<small>▶ " + fmt(v.views) + " · ♥ " + fmt(v.likes) + "</small></span></a>";
+            "<small>▶ " + fmt(v.views) + " · ♥ " + fmt(v.likes) + "</small></span>" +
+            '<span class="reel-share" data-share="' + esc(v.instagram_url) + '" title="WhatsApp par bhejo">↗</span></a>';
         }).join("");
       }
+      // ---- Extra bundle: daily sher, pyaar counter, milestone, search/sort,
+      // WhatsApp share, FAQ, comments wall (sab khud update hota hai) ----
+      var QUOTES = [
+        "Kaun kehta hai aasmaan me suraakh nahi ho sakta, ek patthar to tabiyat se uchhalo yaaro. — Dushyant Kumar",
+        "Dil ki baat kehne se hi safar shuru hota hai.",
+        "Chhoti shuruaat, bade sapne — rukna mana hai.",
+        "Log kya kahenge, ye soch kar kitne sapne ruk gaye.",
+        "Har din ek naya mauka hai, bas camera on karo aur bol do.",
+        "Confidence bolne se aata hai, chup rehne se nahi.",
+        "Jaunpur se shuruaat hai, manzil abhi baaki hai."
+      ];
+      var goal = document.querySelector(".goal-card") ? document.querySelector(".goal-card").closest("section") : null;
+      if (goal && !document.getElementById("dailyQuote")) {
+        var day = Math.floor(Date.now() / 86400000);
+        var q = document.createElement("div");
+        q.id = "dailyQuote"; q.className = "daily-quote reveal visible";
+        q.innerHTML = "<small>AAJ KI DIL KI BAAT</small><p>“" + QUOTES[day % QUOTES.length] + "”</p>";
+        goal.parentNode.insertBefore(q, goal.nextSibling);
+      }
+
+      var hearts = videos.reduce(function (n, v) { return n + (v.web_hearts || 0); }, 0);
+      var visits = 1;
+      try {
+        visits = (parseInt(localStorage.getItem("pkv_visits") || "0", 10) || 0) + 1;
+        localStorage.setItem("pkv_visits", String(visits));
+      } catch (e) {}
+      if (goal && !document.getElementById("loveBar")) {
+        var lb = document.createElement("div");
+        lb.id = "loveBar"; lb.className = "love-bar";
+        lb.innerHTML = "<span>👀 Tumhari ye visit number <strong>" + visits + "</strong></span>" +
+          "<span>❤️ Site par mile dil: <strong>" + hearts + "</strong></span>" +
+          "<span>🎬 Total posts: <strong>" + videos.length + "</strong></span>";
+        var dq = document.getElementById("dailyQuote");
+        (dq || goal).parentNode.insertBefore(lb, (dq || goal).nextSibling);
+      }
+
+      var followers = (data.profile && data.profile.followers) || 0;
+      var milestones = [1000, 500, 100, 50];
+      for (var mi = 0; mi < milestones.length; mi++) {
+        if (followers >= milestones[mi]) {
+          if (!document.getElementById("milestoneBanner")) {
+            var mb = document.createElement("div");
+            mb.id = "milestoneBanner"; mb.className = "milestone-banner";
+            mb.textContent = "🎉 " + milestones[mi] + " followers pure! Aap sab ka dil se shukriya! 🎉";
+            document.body.insertBefore(mb, document.body.firstChild);
+            for (var ci = 0; ci < 60; ci++) {
+              var c = document.createElement("span");
+              c.className = "confetti";
+              c.style.left = Math.random() * 100 + "vw";
+              c.style.animationDelay = (Math.random() * 1.5) + "s";
+              c.style.background = ["#f6c453", "#e89b1c", "#7dd3fc", "#f9a8d4"][ci % 4];
+              document.body.appendChild(c);
+            }
+          }
+          break;
+        }
+      }
+
+      var gridEl = document.getElementById("reelsGrid");
+      if (gridEl && !document.getElementById("reelTools")) {
+        var tools = document.createElement("div");
+        tools.id = "reelTools"; tools.className = "reel-tools";
+        tools.innerHTML = '<input id="reelSearch" type="search" placeholder="Reel dhundho…" />' +
+          '<select id="reelSort"><option value="new">Nayi pehle</option>' +
+          '<option value="views">Sabse zyada views</option></select>';
+        gridEl.parentNode.insertBefore(tools, gridEl);
+        var applyTools = function () {
+          var term = document.getElementById("reelSearch").value.toLowerCase();
+          var cards = Array.prototype.slice.call(gridEl.children);
+          cards.forEach(function (card) {
+            card.style.display = (card.getAttribute("data-title") || "").indexOf(term) > -1 ? "" : "none";
+          });
+          if (document.getElementById("reelSort").value === "views") {
+            cards.sort(function (a, b) {
+              return (+b.getAttribute("data-views")) - (+a.getAttribute("data-views"));
+            }).forEach(function (card) { gridEl.appendChild(card); });
+          }
+        };
+        tools.addEventListener("input", applyTools);
+        tools.addEventListener("change", applyTools);
+      }
+      document.querySelectorAll(".reel-share").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var url = btn.getAttribute("data-share");
+          window.open("https://wa.me/?text=" + encodeURIComponent("Prateek ki ye reel dekho: " + url), "_blank");
+        });
+      });
+
+      var contact = document.getElementById("contact");
+      if (contact && !document.getElementById("faqSection")) {
+        var faq = document.createElement("section");
+        faq.id = "faqSection"; faq.className = "section";
+        faq.innerHTML = '<div class="container"><h2>Aksar puche jaane wale sawal</h2>' +
+          [["Prateek kaun hai?", "Jaunpur se dil ki baat aur motivational videos banane wala creator. Instagram: @prateekkevlog"],
+           ["Nayi reel kab aati hai?", "Jab dil ki baat kehni hoti hai! Site par nayi reel khud aa jati hai, aur Instagram par follow karne se turant pata chalega."],
+           ["Brand collab kaise karu?", "Upar Brand Collab & Media Kit section me live stats hain. Instagram DM ya contact form se baat karo."],
+           ["Site ke numbers live hain?", "Haan, followers, views, reach aur likes Instagram se khud update hote hain."]]
+          .map(function (f) {
+            return '<details class="faq-item"><summary>' + f[0] + "</summary><p>" + f[1] + "</p></details>";
+          }).join("") + "</div>";
+        contact.parentNode.insertBefore(faq, contact);
+      }
+
+      var allComments = [];
+      videos.forEach(function (v) {
+        (v.comments || []).forEach(function (c) { allComments.push(c); });
+      });
+      if (contact && allComments.length && !document.getElementById("commentsWall")) {
+        var wall = document.createElement("section");
+        wall.id = "commentsWall"; wall.className = "section";
+        wall.innerHTML = '<div class="container"><h2>Aapki pyaar bhari baatein ❤️</h2><div class="comments-wall">' +
+          allComments.slice(0, 9).map(function (c) {
+            return '<div class="comment-card"><strong>' + esc(c.author || "Dost") + "</strong><p>" + esc(c.body) + "</p></div>";
+          }).join("") + "</div></div>";
+        contact.parentNode.insertBefore(wall, contact);
+      }
+
     })
     .catch(function () {});
 })();
