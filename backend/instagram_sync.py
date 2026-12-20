@@ -353,7 +353,7 @@ def sync_instagram(user_id: str = "", token: str = "", persist: bool = False) ->
                     "title": _media_title(media, idx),
                     "type": _media_type(media),
                     "instagram_url": media.get("permalink") or "",
-                    "thumbnail_url": media.get("thumbnail_url") or media.get("media_url") or "",
+                    "thumbnail_url": media.get("thumbnail_url") or (media.get("media_url") if media.get("media_type") in ("IMAGE", "CAROUSEL_ALBUM") else "") or "",
                     "timestamp": media.get("timestamp") or "",
                     # None means "insights unavailable" -> keep previous value
                     # instead of overwriting real numbers with 0.

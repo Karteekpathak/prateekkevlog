@@ -16,7 +16,7 @@
 
   // Reveal sections as they enter the screen
   var targets = document.querySelectorAll(
-    ".section-head, .status-banner, .charts-grid, .table-wrap, .footer-inner"
+    ".section-head, .status-banner, .charts-grid, .table-wrap, .footer-inner, .reveal"
   );
   if (!("IntersectionObserver" in window)) return;
   var io = new IntersectionObserver(

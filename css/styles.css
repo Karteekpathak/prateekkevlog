@@ -1704,3 +1704,10 @@ img, svg, iframe, video { max-width: 100%; }
 .collab-stats strong { font-size: 1.35rem; color: var(--gold); }
 .collab-stats span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 @media (max-width: 640px) { .collab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Spotlight/grid look good even before thumbnails arrive */
+.best-reel {
+  background: radial-gradient(circle at 80% 15%, rgba(250,204,21,0.28), transparent 55%),
+    linear-gradient(140deg, #17171f, #0c0c10);
+}
+.reel-card { background: linear-gradient(160deg, #17171f, #0c0c10); }
