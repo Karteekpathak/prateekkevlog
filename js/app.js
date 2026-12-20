@@ -269,16 +269,13 @@
         const val = Number(v[metric]) || 0;
         const pct = val > 0 ? Math.max((val / maxV) * 100, 4) : 0;
         return `
-        <div class="vbar-item">
-          <div class="vbar-top">
-            <strong title="${esc(v.title)}">${esc(v.title)}</strong>
-            <span>${val > 0 ? fmt(val) + " " + esc(metric) : "Not logged"}</span>
+        <div class="vring-item">
+          <div class="vring" style="background:conic-gradient(${color} ${pct * 3.6}deg, rgba(148,163,184,.22) 0deg)">
+            <div class="vring-hole"><strong>${val > 0 ? fmt(val) : "—"}</strong><small>${esc(metric)}</small></div>
           </div>
-          <div class="vbar-track"><div class="vbar-fill" style="width:${pct}%;background:${color}"></div></div>
-          <div class="vbar-sub">
-            <span>Views: ${v.views ? fmt(v.views) : "—"}</span>
-            <span>Reach: ${v.reach ? fmt(v.reach) : "—"}</span>
-            <span>Likes: ${v.likes ? fmt(v.likes) : "—"}</span>
+          <div class="vring-meta">
+            <strong title="${esc(v.title)}">${esc(v.title)}</strong>
+            <span>Views: ${v.views ? fmt(v.views) : "—"} · Reach: ${v.reach ? fmt(v.reach) : "—"} · Likes: ${v.likes ? fmt(v.likes) : "—"}</span>
           </div>
         </div>`;
       })
