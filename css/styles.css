@@ -1896,3 +1896,9 @@ html[data-theme="light"] .aurora { opacity: .42; }
 @media (prefers-reduced-motion: reduce) {
   .aurora { animation: none !important; }
 }
+
+
+/* Effect sirf background me — text aur images hamesha samne */
+body::before, body::after, .aurora, .bg-stars { z-index: 0 !important; }
+header, main, footer, .bottom-nav { position: relative; z-index: 1; }
+#chatFab, #chatPanel { z-index: 1200; }
