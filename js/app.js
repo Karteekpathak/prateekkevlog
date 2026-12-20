@@ -162,9 +162,8 @@
               ? `Instagram sync me error hai: <strong>${esc(state.sync.error || "unknown error")}</strong>`
               : state.sync && state.sync.configured
                 ? "Instagram auto-sync chalu hai — pehla sync hote hi views yahan dikhenge."
-              : "Views auto-sync ke liye <strong>Admin Dashboard</strong> me Instagram API setup karein."
-        }</span>
-         <a href="/admin" class="btn btn-soft btn-sm">Admin</a>`;
+              : "Views auto-sync setup ho raha hai."
+        }</span>`;
 
     $("#switchRealBtn")?.addEventListener("click", () => {
       state.mode = "real";
@@ -175,7 +174,7 @@
       { label: "Followers", val: fmt(d.followers), sub: isDemo ? "Demo preview count" : "Verified from @prateekkevlog", color: METRIC_COLOR.followers },
       { label: "Total Views", val: totalViews > 0 ? fmt(totalViews) : "—", sub: isDemo ? "Sample preview total" : totalViews > 0 ? `${d.videos.length} posts combined` : "Auto-sync setup pending", color: METRIC_COLOR.views },
       { label: "Total Reach", val: totalReach > 0 ? fmt(totalReach) : "—", sub: isDemo ? "Sample preview total" : totalReach > 0 ? `${d.videos.length} posts combined` : "Auto-sync setup pending", color: METRIC_COLOR.reach },
-      { label: "Total Likes", val: totalLikes > 0 ? fmt(totalLikes) : "—", sub: isDemo ? "Sample preview total" : totalLikes > 0 ? `Avg ${totalViews ? ((totalLikes / totalViews) * 100).toFixed(1) : "0"}% like rate` : "Update in Admin Panel", color: METRIC_COLOR.likes }
+      { label: "Total Likes", val: totalLikes > 0 ? fmt(totalLikes) : "—", sub: isDemo ? "Sample preview total" : totalLikes > 0 ? `Avg ${totalViews ? ((totalLikes / totalViews) * 100).toFixed(1) : "0"}% like rate` : "Auto-sync setup pending", color: METRIC_COLOR.likes }
     ];
 
     $("#kpiGrid").innerHTML = kpis
@@ -243,7 +242,7 @@
       ${coords.length > 1 ? `<path d="${lineD}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" />` : ""}
       ${coords.map((c) => `<text x="${c.x}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--soft)" font-family="var(--mono)">${esc(c.label)}</text>`).join("")}
       ${coords.map((c, i) => `<circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent" data-pt="${i}" style="cursor:pointer"></circle><circle cx="${c.x}" cy="${c.y}" r="5" fill="${color}" stroke="var(--card)" stroke-width="2.5"></circle>`).join("")}
-      ${coords.length === 1 ? `<text x="${W / 2}" y="${padT + 14}" text-anchor="middle" font-size="11" fill="var(--muted)">Log daily snapshots in /admin to grow your live curve</text>` : ""}`;
+      ${coords.length === 1 ? `<text x="${W / 2}" y="${padT + 14}" text-anchor="middle" font-size="11" fill="var(--muted)">Growth curve har sync ke saath banta jayega</text>` : ""}`;
 
     $$("[data-pt]", svg).forEach((hit) => {
       const pt = coords[Number(hit.dataset.pt)];
@@ -443,7 +442,7 @@
       try {
         await API.post("/api/contact", { name, email, message });
         status.style.color = "var(--green)";
-        status.textContent = "Message saved directly in Prateek's Admin Inbox!";
+        status.textContent = "Message Prateek tak pahunch gaya!";
         e.target.reset();
         toast("Message sent!");
       } catch (err) {

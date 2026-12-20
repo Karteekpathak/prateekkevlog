@@ -344,7 +344,16 @@ def init_db() -> Optional[str]:
                     ("2026-12-19", 18, 5, 12, now),
                 )
 
-            # Seed admin user safely
+            # Seed admin user safely. When ADMIN_PASSWORD is set in the
+            # environment it is the source of truth, so the owner can always
+            # reset the admin password from the hosting dashboard.
+            if ADMIN_PASSWORD_ENV and conn.execute(
+                "SELECT 1 FROM users WHERE email = ?", (ADMIN_EMAIL,)
+            ).fetchone():
+                conn.execute(
+                    "UPDATE users SET password_hash = ? WHERE email = ?",
+                    (hash_password(ADMIN_PASSWORD_ENV), ADMIN_EMAIL),
+                )
             if not conn.execute("SELECT 1 FROM users WHERE email = ?", (ADMIN_EMAIL,)).fetchone():
                 pw = ADMIN_PASSWORD_ENV or secrets.token_urlsafe(12)
                 conn.execute(
