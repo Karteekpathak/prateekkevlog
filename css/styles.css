@@ -1175,3 +1175,145 @@ textarea.input {
     font-size: 0.8rem;
   }
 }
+
+/* ============================================================
+   Animations (added 2026-12-20)
+   ============================================================ */
+
+/* Scroll progress bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--amber), var(--gold), #fff3b0);
+  z-index: 200;
+  transition: width 0.1s linear;
+}
+
+/* Hero entrance: elements rise in one by one */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-badge-row { animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-title { animation: rise-in 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-sub { animation: rise-in 0.7s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-tags { animation: rise-in 0.7s 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-ctas { animation: rise-in 0.7s 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-quick-stats { animation: rise-in 0.7s 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-visual { animation: rise-in 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Gold name shimmer */
+.hero-title .gold-text {
+  background: linear-gradient(100deg, var(--gold) 20%, #fff7cc 40%, var(--amber) 55%, var(--gold) 75%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gold-shine 3.2s ease-in-out infinite;
+}
+@keyframes gold-shine {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Hero photo gentle float + slow zoom */
+.hero-visual > img {
+  animation: hero-zoom 14s ease-in-out infinite alternate;
+}
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.hero-visual-pill { animation: floaty 3.4s ease-in-out infinite; }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Scroll reveal (JS adds .in-view) */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* KPI cards pop in with stagger, lift + glow on hover */
+.kpi-card { animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.kpi-card:nth-child(2) { animation-delay: 0.1s; }
+.kpi-card:nth-child(3) { animation-delay: 0.2s; }
+.kpi-card:nth-child(4) { animation-delay: 0.3s; }
+.kpi-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 34px rgba(250, 204, 21, 0.14);
+}
+
+/* Panels and table fade up */
+.panel, .table-wrap { animation: rise-in 0.7s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Buttons: shine sweep on hover */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.btn:hover::after { left: 130%; }
+.btn:active { transform: scale(0.97); }
+
+/* Chips bounce slightly on hover */
+.chip { transition: transform 0.2s ease, border-color 0.2s ease; }
+.chip:hover { transform: translateY(-3px) scale(1.05); border-color: var(--border-gold); }
+
+/* Nav links: gold underline grows */
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* Logo playful tilt on hover */
+.brand-logo { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.brand:hover .brand-logo { transform: rotate(-8deg) scale(1.1); }
+
+/* Reel/video rows slide in */
+.video-bars > *, .table-wrap tbody tr {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.video-bars > *:nth-child(2), .table-wrap tbody tr:nth-child(2) { animation-delay: 0.08s; }
+.video-bars > *:nth-child(3), .table-wrap tbody tr:nth-child(3) { animation-delay: 0.16s; }
+.video-bars > *:nth-child(4), .table-wrap tbody tr:nth-child(4) { animation-delay: 0.24s; }
+.video-bars > *:nth-child(5), .table-wrap tbody tr:nth-child(5) { animation-delay: 0.32s; }
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
