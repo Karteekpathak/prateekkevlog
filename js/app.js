@@ -370,9 +370,21 @@
 
   function bindEvents() {
     $("#themeBtn").addEventListener("click", () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("pkv_theme", state.theme);
-      applyTheme(state.theme);
+      const next = state.theme === "dark" ? "light" : "dark";
+      const swap = () => {
+        state.theme = next;
+        localStorage.setItem("pkv_theme", state.theme);
+        applyTheme(state.theme);
+      };
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (document.startViewTransition && !reduceMotion) {
+        // Page-curl theme change (direction depends on target theme)
+        document.documentElement.dataset.curl = next;
+        const vt = document.startViewTransition(swap);
+        vt.finished.finally(() => delete document.documentElement.dataset.curl);
+      } else {
+        swap();
+      }
     });
 
     $("#copyLinkBtn").addEventListener("click", () =>

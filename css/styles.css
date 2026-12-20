@@ -1373,3 +1373,90 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+/* ============================================================
+   Smoothness + page-curl theme change (2026-12-20)
+   ============================================================ */
+
+/* Buttery scrolling */
+html {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body { -webkit-overflow-scrolling: touch; text-rendering: optimizeLegibility; }
+
+/* Heavy repaints off: static glows (no drift), no fixed attachment,
+   no backdrop blur on cards -> scrolling stays 60fps on phones */
+body, [data-theme="light"] body {
+  animation: none;
+  background-attachment: scroll;
+}
+.hero-grid, .kpi-card, .panel, .table-wrap {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: color-mix(in srgb, var(--card) 94%, transparent);
+}
+
+/* GPU-friendly animations */
+.hero-visual > img, .hero-visual-pill, .reveal, .kpi-card, .chip, .btn::after {
+  will-change: transform;
+}
+img { content-visibility: auto; }
+
+/* Smooth colour change when view transitions are unavailable */
+body, .hero-grid, .kpi-card, .panel, .table-wrap, .topbar, .chip, .btn {
+  transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+}
+.kpi-card { transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.45s ease, border-color 0.45s ease; }
+.chip { transition: transform 0.2s ease, background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease; }
+
+/* ---- Page curl on theme toggle (View Transitions API) ---- */
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: 0.85s; }
+::view-transition-image-pair(root) { isolation: isolate; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.85s;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  backface-visibility: hidden;
+}
+
+/* Dark -> Light: old page curls away to the left like a turning page */
+html[data-curl="light"]::view-transition-old(root) {
+  transform-origin: left center;
+  animation-name: curl-away-left;
+  z-index: 2;
+  box-shadow: 30px 0 60px rgba(0, 0, 0, 0.45);
+}
+html[data-curl="light"]::view-transition-new(root) {
+  animation-name: curl-reveal;
+  z-index: 1;
+}
+
+/* Light -> Dark: old page curls away to the right */
+html[data-curl="dark"]::view-transition-old(root) {
+  transform-origin: right center;
+  animation-name: curl-away-right;
+  z-index: 2;
+  box-shadow: -30px 0 60px rgba(0, 0, 0, 0.45);
+}
+html[data-curl="dark"]::view-transition-new(root) {
+  animation-name: curl-reveal;
+  z-index: 1;
+}
+
+@keyframes curl-away-left {
+  0% { transform: perspective(1600px) rotateY(0deg); clip-path: inset(0 0 0 0); filter: brightness(1); }
+  55% { filter: brightness(0.82); }
+  100% { transform: perspective(1600px) rotateY(-72deg); clip-path: inset(0 100% 0 0); filter: brightness(0.6); }
+}
+@keyframes curl-away-right {
+  0% { transform: perspective(1600px) rotateY(0deg); clip-path: inset(0 0 0 0); filter: brightness(1); }
+  55% { filter: brightness(0.82); }
+  100% { transform: perspective(1600px) rotateY(72deg); clip-path: inset(0 0 0 100%); filter: brightness(0.6); }
+}
+@keyframes curl-reveal {
+  from { transform: scale(0.985); filter: brightness(0.92); }
+  to { transform: scale(1); filter: brightness(1); }
+}
