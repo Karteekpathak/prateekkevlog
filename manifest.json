@@ -1,0 +1,11 @@
+{
+  "name": "Prateekkevlog — Prateek Pathak",
+  "short_name": "Prateekkevlog",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    { "src": "assets/images/prateek-dp.jpg", "sizes": "512x512", "type": "image/jpeg" }
+  ]
+}

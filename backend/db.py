@@ -110,7 +110,7 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                         """
                         UPDATE videos SET
                             instagram_media_id = ?, title = ?, video_type = ?,
-                            instagram_url = ?, instagram_timestamp = ?,
+                            instagram_url = ?, instagram_timestamp = ?, thumbnail_url = ?,
                             views = ?, reach = ?, likes = ?,
                             sort_order = ?, is_active = 1, updated_at = ?
                         WHERE id = ?
@@ -121,6 +121,7 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                             r.get("type") if r.get("type") in ("Reel", "Post", "Short") else "Post",
                             str(r.get("instagram_url") or "")[:300],
                             str(r.get("timestamp") or "")[:40],
+                            str(r.get("thumbnail_url") or "")[:500],
                             max(0, int(views)) if views is not None else int(existing["views"]),
                             max(0, int(reach)) if reach is not None else int(existing["reach"]),
                             max(0, int(r.get("likes") or 0)),
@@ -134,8 +135,8 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                         """
                         INSERT INTO videos (
                             slug, title, video_type, instagram_url, views, reach, likes,
-                            sort_order, updated_at, instagram_media_id, instagram_timestamp, is_active
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                            sort_order, updated_at, instagram_media_id, instagram_timestamp, is_active, thumbnail_url
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                         """,
                         (
                             f"ig-{media_id}",
@@ -149,6 +150,7 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                             now,
                             media_id,
                             str(r.get("timestamp") or "")[:40],
+                            str(r.get("thumbnail_url") or "")[:500],
                         ),
                     )
 
@@ -274,6 +276,8 @@ def init_db() -> Optional[str]:
                 conn.execute("ALTER TABLE videos ADD COLUMN instagram_timestamp TEXT NOT NULL DEFAULT ''")
             if "is_active" not in video_cols:
                 conn.execute("ALTER TABLE videos ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
+            if "thumbnail_url" not in video_cols:
+                conn.execute("ALTER TABLE videos ADD COLUMN thumbnail_url TEXT NOT NULL DEFAULT ''")
             conn.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_videos_ig_media "
                 "ON videos(instagram_media_id) WHERE instagram_media_id IS NOT NULL"
@@ -395,7 +399,7 @@ def get_public_site_data(visitor_hash: Optional[str] = None) -> Dict[str, Any]:
             profile["categories"] = json.loads(profile.pop("categories_json"))
 
             vrows = conn.execute(
-                "SELECT id, slug, title, video_type, instagram_url, views, reach, likes, sort_order, updated_at "
+                "SELECT id, slug, title, video_type, instagram_url, thumbnail_url, views, reach, likes, sort_order, updated_at "
                 "FROM videos WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
             ).fetchall()
 

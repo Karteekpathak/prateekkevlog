@@ -210,7 +210,7 @@ def _fetch_profile(user_id: str, token: str) -> Dict[str, Any]:
 
 
 def _fetch_media(user_id: str, token: str, max_items: int = 200) -> List[Dict[str, Any]]:
-    fields = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count"
+    fields = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,thumbnail_url,media_url"
     payload = _get_json(
         f"{urllib.parse.quote(user_id)}/media",
         {"fields": fields, "limit": "50"},
@@ -353,6 +353,7 @@ def sync_instagram(user_id: str = "", token: str = "", persist: bool = False) ->
                     "title": _media_title(media, idx),
                     "type": _media_type(media),
                     "instagram_url": media.get("permalink") or "",
+                    "thumbnail_url": media.get("thumbnail_url") or media.get("media_url") or "",
                     "timestamp": media.get("timestamp") or "",
                     # None means "insights unavailable" -> keep previous value
                     # instead of overwriting real numbers with 0.

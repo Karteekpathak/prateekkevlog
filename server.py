@@ -36,7 +36,7 @@ _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS: Dict[str, deque] = defaultdict(deque)
 
 ALLOWED_STATIC_ROOTS = {"assets", "css", "js"}
-ALLOWED_STATIC_FILES = {"index.html", "admin.html"}
+ALLOWED_STATIC_FILES = {"index.html", "admin.html", "manifest.json", "sw.js"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 

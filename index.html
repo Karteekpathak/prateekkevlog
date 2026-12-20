@@ -9,6 +9,14 @@
     name="description"
     content="Official full-stack website of Prateek Pathak (@prateekkevlog) from Jaunpur, UP (VBSPU). Channel growth analytics, live Instagram feed, vlogs, travel, lifestyle & tech."
   />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Prateekkevlog — Prateek Pathak (@prateekkevlog)" />
+  <meta property="og:description" content="Jaunpur se real vlogs, travel, lifestyle aur dil ki baat. Live Instagram stats ke saath meri journey dekho!" />
+  <meta property="og:image" content="https://prateekkevlog.onrender.com/assets/images/prateek-hd-hero.jpg" />
+  <meta property="og:url" content="https://prateekkevlog.onrender.com/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/images/prateek-dp.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -102,6 +110,7 @@
               </a>
               <a href="#analytics" class="btn btn-soft">View Stats &amp; Graph ↓</a>
               <a href="mailto:karteekpathak@gmail.com" class="btn btn-soft" data-email-link>Email Me</a>
+              <button type="button" class="btn btn-soft" id="shareBtn">Share ↗</button>
             </div>
 
             <div class="hero-quick-stats" id="heroStatsRow"></div>
@@ -127,6 +136,21 @@
     </section>
 
     <!-- Channel Analytics, Reach, Likes & Growth Graph (Powered by SQLite Backend) -->
+
+    <!-- Road to 1,000 followers (live) -->
+    <section class="section goal-section" id="goal">
+      <div class="container">
+        <div class="goal-card reveal">
+          <div class="goal-head">
+            <strong>Road to 1,000 Followers</strong>
+            <span id="goalText">19 / 1,000</span>
+          </div>
+          <div class="goal-track"><div class="goal-fill" id="goalFill" style="width:2%"></div></div>
+          <p>Tumhara ek follow is safar ka hissa hai. Jaunpur se shuru hua ye safar tumhare saath bada hoga.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="analytics">
       <div class="container">
         <div class="section-head">
@@ -214,15 +238,8 @@
           </a>
         </div>
 
-        <div class="ig-embed-shell">
-          <iframe
-            class="ig-embed-frame"
-            src="https://www.instagram.com/prateekkevlog/embed/"
-            title="Prateek Pathak (@prateekkevlog) live Instagram feed"
-            loading="lazy"
-            allowfullscreen
-          ></iframe>
-        </div>
+        <div id="bestReel"></div>
+        <div class="reels-grid" id="reelsGrid"></div>
       </div>
     </section>
 
@@ -249,6 +266,37 @@
               <button type="button" class="btn btn-soft btn-sm" id="copyLinkBtn">Copy Profile Link</button>
             </div>
           </div>
+        </div>
+        <div class="journey reveal">
+          <h3>Meri Kahani</h3>
+          <ol class="timeline">
+            <li><span class="tl-dot"></span><div><strong>Jaunpur se shuruaat</strong><p>VBSPU me padhai ke saath camera uthaya — bina kisi setup ke, sirf ek phone aur bada sapna.</p></div></li>
+            <li><span class="tl-dot"></span><div><strong>Pehla vlog</strong><p>“First Vlog” dala aur wo ab tak ki sabse zyada dekhi gayi reel ban gayi.</p></div></li>
+            <li><span class="tl-dot"></span><div><strong>Dil ki baat</strong><p>Confidence aur camera ke darr par khul kar bola — logon ne dil se connect kiya.</p></div></li>
+            <li><span class="tl-dot"></span><div><strong>Aaj</strong><p>Har hafte nayi reel, har din thoda behtar. Agla milestone: 1,000 followers.</p></div></li>
+          </ol>
+        </div>
+        <div class="gallery reveal">
+          <figure><img src="assets/images/prateek-hd-hero.jpg" alt="Prateek Pathak" loading="lazy" /></figure>
+          <figure><img src="assets/images/prateek-intro.jpg" alt="Introducing Prateekkevlog" loading="lazy" /></figure>
+          <figure><img src="assets/images/prateek-dp.jpg" alt="Prateekkevlog logo" loading="lazy" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collab / Media kit -->
+    <section class="section" id="collab">
+      <div class="container">
+        <div class="collab-card reveal">
+          <h2>Brand Collab &amp; Media Kit</h2>
+          <p>Local business, cafe, shop ya brand — apne product ko real audience tak pahunchao. Vlogs, travel, lifestyle aur motivational content me natural integration.</p>
+          <div class="collab-stats">
+            <div><strong data-live="followers">19</strong><span>Followers</span></div>
+            <div><strong data-live="views">1,603</strong><span>Total Views</span></div>
+            <div><strong data-live="reach">1,015</strong><span>Total Reach</span></div>
+            <div><strong data-live="likes">82</strong><span>Total Likes</span></div>
+          </div>
+          <a href="#contact" class="btn btn-gold">Collab ke liye message karo</a>
         </div>
       </div>
     </section>
@@ -329,5 +377,6 @@
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script src="js/animations.js"></script>
+  <script src="js/features.js"></script>
 </body>
 </html>
