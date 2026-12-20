@@ -442,7 +442,7 @@ def get_public_site_data(visitor_hash: Optional[str] = None) -> Dict[str, Any]:
                 r["key"]: r["value"]
                 for r in conn.execute(
                     "SELECT key, value FROM settings WHERE key IN "
-                    "('ig_last_sync_at', 'ig_last_sync_status', 'ig_user_id', 'ig_access_token_enc')"
+                    "('ig_last_sync_at', 'ig_last_sync_status', 'ig_last_sync_error', 'ig_user_id', 'ig_access_token_enc')"
                 ).fetchall()
             }
             sync = {
@@ -452,6 +452,9 @@ def get_public_site_data(visitor_hash: Optional[str] = None) -> Dict[str, Any]:
                 ),
                 "last_sync_at": settings.get("ig_last_sync_at"),
                 "status": settings.get("ig_last_sync_status"),
+                # Meta's error message only (never the token) so sync
+                # problems are diagnosable without admin login.
+                "error": settings.get("ig_last_sync_error") or None,
             }
 
             return {

@@ -158,8 +158,10 @@
       : `<span><strong>${state.backendLive ? "LIVE INSTAGRAM STATS" : "STATIC FALLBACK MODE"} (${esc(state.profile.last_verified || state.profile.lastVerified || "19 Dec 2026")}):</strong> ${esc(d.followers)} followers, ${esc(d.posts)} posts, ${esc(d.following)} following. ${
           hasInsights
             ? `Views / Reach / Likes Instagram se auto-sync hote hain${lastSync ? ` · Last sync: ${esc(lastSync)}` : ""}.`
-            : state.sync && state.sync.configured
-              ? "Instagram auto-sync chalu hai — pehla sync hote hi views yahan dikhenge."
+            : state.sync && state.sync.status === "error"
+              ? `Instagram sync me error hai: <strong>${esc(state.sync.error || "unknown error")}</strong>`
+              : state.sync && state.sync.configured
+                ? "Instagram auto-sync chalu hai — pehla sync hote hi views yahan dikhenge."
               : "Views auto-sync ke liye <strong>Admin Dashboard</strong> me Instagram API setup karein."
         }</span>
          <a href="/admin" class="btn btn-soft btn-sm">Admin</a>`;
