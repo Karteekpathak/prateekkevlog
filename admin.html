@@ -166,12 +166,14 @@
       <div class="admin-card">
         <h3>Official Meta Instagram Graph API Sync</h3>
         <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.85rem">
-          Creator/Business account ke liye official <code>graph.instagram.com</code> API se real followers, views, reach aur likes auto-sync karein. Credentials <code>.env</code> mein bhi set kar sakte hain.
+          Creator/Business account ke liye official <code>graph.instagram.com</code> API se real followers, views, reach aur likes sync hote hain.
+          Ek baar yahan User ID + Long-Lived Token daal kar sync kar dein (ya Render Environment me <code>IG_USER_ID</code> / <code>IG_ACCESS_TOKEN</code> set kar dein) —
+          uske baad site <strong>har ghante khud auto-sync</strong> karegi, button dabane ki zaroorat nahi. Token 60 din valid rehta hai aur site use khud refresh kar leti hai.
         </p>
         <form class="contact-form" id="metaApiForm">
           <div class="field"><label>Instagram User ID</label><input class="input" id="apiUid" placeholder="178414..." /></div>
           <div class="field"><label>Long-Lived Access Token</label><input class="input" type="password" id="apiTok" placeholder="IGQVJ..." /></div>
-          <button type="submit" class="btn btn-gold">Run Live API Sync</button>
+          <button type="submit" class="btn btn-gold">Save &amp; Sync Now</button>
           <div id="apiSyncStatus" style="font-size:0.82rem;color:var(--muted)"></div>
         </form>
       </div>

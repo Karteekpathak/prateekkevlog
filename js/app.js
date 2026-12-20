@@ -73,6 +73,7 @@
       comments: []
     })),
     history: [...FALLBACK.realBaseline.history],
+    sync: null,
     activeCommentVideoId: null
   };
 
@@ -148,15 +149,20 @@
 
     $("#barModeLabel").textContent = isDemo ? "DEMO PREVIEW" : state.backendLive ? "LIVE DB" : "STATIC";
 
+    const lastSync = state.sync && state.sync.last_sync_at
+      ? new Date(state.sync.last_sync_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+      : null;
     $("#analyticsNotice").innerHTML = isDemo
       ? `<span><strong>DEMO PREVIEW:</strong> Yeh sirf graph ka sample preview hai. Real database numbers dekhne ke liye <strong>Real Stats</strong> chunein.</span>
          <button type="button" class="btn btn-soft btn-sm" id="switchRealBtn">Real Stats</button>`
-      : `<span><strong>${state.backendLive ? "CONNECTED TO BACKEND DB" : "STATIC FALLBACK MODE"} (${esc(state.profile.last_verified || state.profile.lastVerified || "19 Dec 2026")}):</strong> ${esc(d.followers)} followers, ${esc(d.posts)} posts, ${esc(d.following)} following. ${
+      : `<span><strong>${state.backendLive ? "LIVE INSTAGRAM STATS" : "STATIC FALLBACK MODE"} (${esc(state.profile.last_verified || state.profile.lastVerified || "19 Dec 2026")}):</strong> ${esc(d.followers)} followers, ${esc(d.posts)} posts, ${esc(d.following)} following. ${
           hasInsights
-            ? "Views / Reach / Likes SQLite database se live aa rahe hain."
-            : "Private Instagram Views/Reach/Likes dalne ke liye <strong>Admin Dashboard</strong> open karein."
+            ? `Views / Reach / Likes Instagram se auto-sync hote hain${lastSync ? ` · Last sync: ${esc(lastSync)}` : ""}.`
+            : state.sync && state.sync.configured
+              ? "Instagram auto-sync chalu hai — pehla sync hote hi views yahan dikhenge."
+              : "Views auto-sync ke liye <strong>Admin Dashboard</strong> me Instagram API setup karein."
         }</span>
-         <a href="/admin" class="btn btn-soft btn-sm">Update in Admin</a>`;
+         <a href="/admin" class="btn btn-soft btn-sm">Admin</a>`;
 
     $("#switchRealBtn")?.addEventListener("click", () => {
       state.mode = "real";
@@ -165,8 +171,8 @@
 
     const kpis = [
       { label: "Followers", val: fmt(d.followers), sub: isDemo ? "Demo preview count" : "Verified from @prateekkevlog", color: METRIC_COLOR.followers },
-      { label: "Total Views", val: totalViews > 0 ? fmt(totalViews) : "—", sub: isDemo ? "Sample preview total" : totalViews > 0 ? `${d.videos.length} posts combined` : "Update in Admin Panel", color: METRIC_COLOR.views },
-      { label: "Total Reach", val: totalReach > 0 ? fmt(totalReach) : "—", sub: isDemo ? "Sample preview total" : totalReach > 0 ? `${d.videos.length} posts combined` : "Update in Admin Panel", color: METRIC_COLOR.reach },
+      { label: "Total Views", val: totalViews > 0 ? fmt(totalViews) : "—", sub: isDemo ? "Sample preview total" : totalViews > 0 ? `${d.videos.length} posts combined` : "Auto-sync setup pending", color: METRIC_COLOR.views },
+      { label: "Total Reach", val: totalReach > 0 ? fmt(totalReach) : "—", sub: isDemo ? "Sample preview total" : totalReach > 0 ? `${d.videos.length} posts combined` : "Auto-sync setup pending", color: METRIC_COLOR.reach },
       { label: "Total Likes", val: totalLikes > 0 ? fmt(totalLikes) : "—", sub: isDemo ? "Sample preview total" : totalLikes > 0 ? `Avg ${totalViews ? ((totalLikes / totalViews) * 100).toFixed(1) : "0"}% like rate` : "Update in Admin Panel", color: METRIC_COLOR.likes }
     ];
 
@@ -355,6 +361,7 @@
       state.profile = data.profile;
       state.videos = data.videos || [];
       state.history = data.history || [];
+      state.sync = data.sync || null;
     } catch {
       state.backendLive = false;
     }
@@ -453,6 +460,20 @@
     renderProfile();
     renderAnalytics();
     bindEvents();
+
+    // Keep numbers live without a manual refresh: re-check the backend
+    // every 30 seconds and re-render only when something actually changed.
+    let lastPayload = JSON.stringify([state.profile, state.videos, state.history, state.sync]);
+    setInterval(async () => {
+      if (document.hidden || location.protocol === "file:") return;
+      await loadBackendData();
+      const payload = JSON.stringify([state.profile, state.videos, state.history, state.sync]);
+      if (payload !== lastPayload) {
+        lastPayload = payload;
+        renderProfile();
+        renderAnalytics();
+      }
+    }, 30000);
   }
 
   if (document.readyState === "loading") {

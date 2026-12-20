@@ -9,7 +9,14 @@ from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .auth import hash_password
-from .config import ADMIN_EMAIL, ADMIN_PASSWORD_ENV, CREDENTIALS_FILE, DB_PATH
+from .config import (
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD_ENV,
+    CREDENTIALS_FILE,
+    DB_PATH,
+    IG_ACCESS_TOKEN_ENV,
+    IG_USER_ID_ENV,
+)
 
 _LOCK = threading.RLock()
 
@@ -24,6 +31,137 @@ def _connect() -> sqlite3.Connection:
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def get_setting(key: str) -> Optional[str]:
+    with _LOCK:
+        conn = _connect()
+        try:
+            row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+            return row[0] if row else None
+        except sqlite3.OperationalError:
+            return None
+        finally:
+            conn.close()
+
+
+def set_setting(key: str, value: str) -> None:
+    with _LOCK:
+        conn = _connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+                """,
+                (key, value, utc_now_iso()),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
+    """Insert/update synced Instagram posts, matched by media id (never by
+    list position, so stats can't land on the wrong reel).
+
+    A views/reach value of None means insights were unavailable for that
+    media; the previously stored number is kept instead of being zeroed.
+    Synced media that no longer appears on Instagram is marked inactive.
+    """
+    now = utc_now_iso()
+    with _LOCK:
+        conn = _connect()
+        try:
+            # Drop the original placeholder seed rows (profile URL, zero
+            # stats, no media id) once real media arrives, unless visitors
+            # have already hearted/commented on them.
+            conn.execute(
+                """
+                DELETE FROM videos
+                WHERE instagram_media_id IS NULL
+                  AND slug IN ('v1', 'v2', 'v3', 'v4', 'v5')
+                  AND views = 0 AND reach = 0 AND likes = 0
+                  AND id NOT IN (SELECT video_id FROM comments)
+                  AND id NOT IN (SELECT video_id FROM likes_events)
+                """
+            )
+
+            seen_ids = []
+            for r in rows:
+                media_id = str(r.get("instagram_media_id") or "").strip()
+                if not media_id:
+                    continue
+                seen_ids.append(media_id)
+                existing = conn.execute(
+                    "SELECT id, views, reach FROM videos WHERE instagram_media_id = ?",
+                    (media_id,),
+                ).fetchone()
+                if not existing and r.get("instagram_url"):
+                    existing = conn.execute(
+                        "SELECT id, views, reach FROM videos "
+                        "WHERE instagram_url = ? AND instagram_media_id IS NULL",
+                        (r["instagram_url"],),
+                    ).fetchone()
+                views = r.get("views")
+                reach = r.get("reach")
+                if existing:
+                    conn.execute(
+                        """
+                        UPDATE videos SET
+                            instagram_media_id = ?, title = ?, video_type = ?,
+                            instagram_url = ?, instagram_timestamp = ?,
+                            views = ?, reach = ?, likes = ?,
+                            sort_order = ?, is_active = 1, updated_at = ?
+                        WHERE id = ?
+                        """,
+                        (
+                            media_id,
+                            str(r.get("title") or "Instagram post")[:100],
+                            r.get("type") if r.get("type") in ("Reel", "Post", "Short") else "Post",
+                            str(r.get("instagram_url") or "")[:300],
+                            str(r.get("timestamp") or "")[:40],
+                            max(0, int(views)) if views is not None else int(existing["views"]),
+                            max(0, int(reach)) if reach is not None else int(existing["reach"]),
+                            max(0, int(r.get("likes") or 0)),
+                            int(r.get("sort_order") or 0),
+                            now,
+                            existing["id"],
+                        ),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        INSERT INTO videos (
+                            slug, title, video_type, instagram_url, views, reach, likes,
+                            sort_order, updated_at, instagram_media_id, instagram_timestamp, is_active
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                        """,
+                        (
+                            f"ig-{media_id}",
+                            str(r.get("title") or "Instagram post")[:100],
+                            r.get("type") if r.get("type") in ("Reel", "Post", "Short") else "Post",
+                            str(r.get("instagram_url") or "")[:300],
+                            max(0, int(views)) if views is not None else 0,
+                            max(0, int(reach)) if reach is not None else 0,
+                            max(0, int(r.get("likes") or 0)),
+                            int(r.get("sort_order") or 0),
+                            now,
+                            media_id,
+                            str(r.get("timestamp") or "")[:40],
+                        ),
+                    )
+
+            if seen_ids:
+                placeholders = ",".join("?" for _ in seen_ids)
+                conn.execute(
+                    f"UPDATE videos SET is_active = 0 "
+                    f"WHERE instagram_media_id IS NOT NULL AND instagram_media_id NOT IN ({placeholders})",
+                    seen_ids,
+                )
+            conn.commit()
+        finally:
+            conn.close()
 
 
 def init_db() -> Optional[str]:
@@ -126,6 +264,19 @@ def init_db() -> Optional[str]:
                     updated_at TEXT NOT NULL
                 );
                 """
+            )
+
+            # Migrations for databases created by older versions
+            video_cols = {r[1] for r in conn.execute("PRAGMA table_info(videos)").fetchall()}
+            if "instagram_media_id" not in video_cols:
+                conn.execute("ALTER TABLE videos ADD COLUMN instagram_media_id TEXT")
+            if "instagram_timestamp" not in video_cols:
+                conn.execute("ALTER TABLE videos ADD COLUMN instagram_timestamp TEXT NOT NULL DEFAULT ''")
+            if "is_active" not in video_cols:
+                conn.execute("ALTER TABLE videos ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_videos_ig_media "
+                "ON videos(instagram_media_id) WHERE instagram_media_id IS NOT NULL"
             )
 
             now = utc_now_iso()
@@ -236,7 +387,7 @@ def get_public_site_data(visitor_hash: Optional[str] = None) -> Dict[str, Any]:
 
             vrows = conn.execute(
                 "SELECT id, slug, title, video_type, instagram_url, views, reach, likes, sort_order, updated_at "
-                "FROM videos ORDER BY sort_order ASC, id ASC"
+                "FROM videos WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
             ).fetchall()
 
             like_counts = {
@@ -287,10 +438,27 @@ def get_public_site_data(visitor_hash: Optional[str] = None) -> Dict[str, Any]:
                 for r in hrows
             ]
 
+            settings = {
+                r["key"]: r["value"]
+                for r in conn.execute(
+                    "SELECT key, value FROM settings WHERE key IN "
+                    "('ig_last_sync_at', 'ig_last_sync_status', 'ig_user_id', 'ig_access_token_enc')"
+                ).fetchall()
+            }
+            sync = {
+                "configured": bool(
+                    (settings.get("ig_user_id") or IG_USER_ID_ENV)
+                    and (settings.get("ig_access_token_enc") or IG_ACCESS_TOKEN_ENV)
+                ),
+                "last_sync_at": settings.get("ig_last_sync_at"),
+                "status": settings.get("ig_last_sync_status"),
+            }
+
             return {
                 "profile": profile,
                 "videos": videos,
                 "history": history,
+                "sync": sync,
             }
         finally:
             conn.close()
@@ -388,7 +556,8 @@ def save_snapshot(
                     )
 
             totals = conn.execute(
-                "SELECT COALESCE(SUM(views),0) v, COALESCE(SUM(reach),0) r, COALESCE(SUM(likes),0) l FROM videos"
+                "SELECT COALESCE(SUM(views),0) v, COALESCE(SUM(reach),0) r, COALESCE(SUM(likes),0) l "
+                "FROM videos WHERE is_active = 1"
             ).fetchone()
 
             conn.execute(

@@ -17,10 +17,11 @@ import json
 import mimetypes
 import re
 import secrets
-import subprocess
 import threading
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from collections import defaultdict, deque
 from datetime import date
 from http import cookies
@@ -28,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from backend import auth, config, db
+from backend import auth, config, db, instagram_sync
 
 # Simple sliding-window in-memory rate limiter
 _RATE_LOCK = threading.Lock()
@@ -51,30 +52,22 @@ def rate_limited(key: str, max_hits: int, window_sec: int) -> bool:
         return False
 
 
-def _curl_json(url: str) -> Dict[str, Any]:
-    r = subprocess.run(
-        ["curl", "-sS", "-L", "--max-time", "12", url],
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or "Network request failed")
-    return json.loads(r.stdout)
-
-
 def _fetch_public_ig_stats(profile_url: str) -> Tuple[int, int, int]:
     """Read standard public Open Graph description (no login or bypass)."""
     parsed = urllib.parse.urlparse(profile_url)
     if parsed.scheme not in ("https", "http") or "instagram.com" not in parsed.netloc:
         raise ValueError("Invalid Instagram URL")
-    r = subprocess.run(
-        ["curl", "-sS", "-L", "--max-time", "12", profile_url],
-        capture_output=True,
-        text=True,
+    req = urllib.request.Request(
+        profile_url, headers={"User-Agent": "Mozilla/5.0 (compatible; prateekkevlog/1.0)"}
     )
-    if r.returncode != 0 or not r.stdout:
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            page = resp.read().decode("utf-8", errors="ignore")
+    except Exception as e:
+        raise RuntimeError("Could not reach Instagram public page") from e
+    if not page:
         raise RuntimeError("Could not reach Instagram public page")
-    m = re.search(r'<meta\s+property="og:description"\s+content="([^"]+)"', r.stdout, re.I)
+    m = re.search(r'<meta\s+property="og:description"\s+content="([^"]+)"', page, re.I)
     if not m:
         raise ValueError("Public Instagram metadata unavailable right now")
     desc = html_lib.unescape(m.group(1))
@@ -212,6 +205,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json(200, {"ok": True, "service": "prateekkevlog-api"})
 
         if path == "/api/site":
+            if config.IG_AUTO_SYNC:
+                instagram_sync.sync_if_stale()
             vhash, vcookie = self._get_visitor()
             payload = db.get_public_site_data(visitor_hash=vhash)
             return self._send_json(200, payload, extra_cookies=[vcookie] if vcookie else None)
@@ -227,7 +222,8 @@ class Handler(BaseHTTPRequestHandler):
                     "authenticated": True,
                     "email": session["email"],
                     "role": session["role"],
-                    "meta_env_configured": bool(config.IG_USER_ID_ENV and config.IG_ACCESS_TOKEN_ENV),
+                    "meta_env_configured": instagram_sync.credentials_configured(),
+                    "ig_sync": instagram_sync.sync_status(),
                 },
             )
 
@@ -395,68 +391,19 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._send_json(502, {"error": str(e)})
 
-        # Admin: Official Meta Graph API sync
+        # Admin: Official Meta Graph API sync (also runs automatically
+        # every hour when IG_USER_ID / IG_ACCESS_TOKEN are configured)
         if path == "/api/admin/sync-instagram":
             if not self._require_admin():
                 return
-            user_id = str(body.get("user_id", "")).strip() or config.IG_USER_ID_ENV
-            token = str(body.get("access_token", "")).strip() or config.IG_ACCESS_TOKEN_ENV
-            if not user_id or not token:
-                return self._send_json(400, {"error": "Provide IG User ID and Access Token (or set IG_USER_ID / IG_ACCESS_TOKEN in .env)."})
             try:
-                p_url = (
-                    f"https://graph.instagram.com/v21.0/{urllib.parse.quote(user_id)}"
-                    f"?fields=username,media_count,followers_count,follows_count&access_token={urllib.parse.quote(token)}"
+                result = instagram_sync.sync_instagram(
+                    user_id=str(body.get("user_id", "")).strip(),
+                    token=str(body.get("access_token", "")).strip(),
+                    persist=True,
                 )
-                p_json = _curl_json(p_url)
-                if "error" in p_json:
-                    raise RuntimeError(p_json["error"].get("message", "Meta API error"))
-                m_url = (
-                    f"https://graph.instagram.com/v21.0/{urllib.parse.quote(user_id)}/media"
-                    f"?fields=id,caption,media_type,permalink,like_count&limit=10&access_token={urllib.parse.quote(token)}"
-                )
-                m_json = _curl_json(m_url)
-                cur_videos = db.get_public_site_data()["videos"]
-                for idx, m in enumerate(m_json.get("data", [])):
-                    views = 0
-                    reach = 0
-                    try:
-                        ins_url = (
-                            f"https://graph.instagram.com/v21.0/{urllib.parse.quote(m['id'])}/insights"
-                            f"?metric=reach,views&access_token={urllib.parse.quote(token)}"
-                        )
-                        ins_json = _curl_json(ins_url)
-                        for it in ins_json.get("data", []):
-                            val = int((it.get("values") or [{}])[0].get("value") or 0)
-                            if it.get("name") == "views":
-                                views = val
-                            elif it.get("name") == "reach":
-                                reach = val
-                    except Exception:
-                        pass
-                    title = (m.get("caption") or f"{m.get('media_type','POST').title()} #{idx+1}")[:60]
-                    vtype = "Reel" if m.get("media_type") == "VIDEO" else "Post"
-                    likes = int(m.get("like_count") or 0)
-                    if idx < len(cur_videos):
-                        db.update_video(cur_videos[idx]["id"], {
-                            "title": title,
-                            "type": vtype,
-                            "instagram_url": m.get("permalink", ""),
-                            "views": views,
-                            "reach": reach,
-                            "likes": likes,
-                        })
-                    else:
-                        db.add_video(title, vtype, m.get("permalink", ""), views, reach, likes)
-
-                updated = db.save_snapshot(
-                    int(p_json.get("followers_count") or 0),
-                    int(p_json.get("media_count") or 0),
-                    int(p_json.get("follows_count") or 0),
-                    source="meta_api",
-                )
-                return self._send_json(200, {"ok": True, "data": updated, "message": "Meta Graph API synced live!"})
-            except Exception as e:
+                return self._send_json(200, result)
+            except instagram_sync.InstagramSyncError as e:
                 return self._send_json(502, {"error": f"Meta API sync failed: {e}"})
 
         return self._send_json(404, {"error": "API endpoint not found"})
@@ -528,8 +475,33 @@ class Handler(BaseHTTPRequestHandler):
         return self._send_json(404, {"error": "API endpoint not found"})
 
 
+def _auto_sync_loop() -> None:
+    """Sync Instagram analytics on startup, then every interval.
+
+    Render's free tier has an ephemeral filesystem, so after a redeploy the
+    database starts from the seed snapshot again; the startup sync restores
+    real numbers within seconds without anyone opening the admin panel.
+    """
+    time.sleep(5)
+    while True:
+        if instagram_sync.credentials_configured():
+            try:
+                result = instagram_sync.sync_instagram()
+                print(f"[ig-sync] {result.get('message', 'done')}", flush=True)
+            except Exception as e:  # noqa: BLE001 - keep the loop alive
+                print(f"[ig-sync] failed: {e}", flush=True)
+        else:
+            print(
+                "[ig-sync] IG_USER_ID / IG_ACCESS_TOKEN not set - automatic "
+                "Instagram sync is off. Set them in Render Environment."
+            )
+        time.sleep(config.IG_SYNC_INTERVAL_SECONDS)
+
+
 def main() -> None:
     generated_pw = db.init_db()
+    if config.IG_AUTO_SYNC:
+        threading.Thread(target=_auto_sync_loop, name="ig-auto-sync", daemon=True).start()
     server = ThreadingHTTPServer((config.HOST, config.PORT), Handler)
     print("\n" + "=" * 58)
     print("  Prateekkevlog Full-Stack Server Running!")
