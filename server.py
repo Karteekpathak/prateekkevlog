@@ -213,18 +213,41 @@ class Handler(BaseHTTPRequestHandler):
 
         m_thumb = re.match(r"^/thumb/(\d+)$", path)
         if m_thumb:
-            # Instagram CDN blocks hotlinking from some browsers, so serve
-            # reel thumbnails through our own domain.
-            url = db.get_video_thumbnail(int(m_thumb.group(1)))
-            host = urllib.parse.urlparse(url).netloc
-            if not url or not (host.endswith("cdninstagram.com") or host.endswith("fbcdn.net")):
-                return self._send_json(404, {"error": "No thumbnail"})
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    data = resp.read(2_000_000)
-                    ctype = resp.headers.get_content_type() or "image/jpeg"
-            except Exception:
+            # Instagram CDN blocks hotlinking, so serve reel thumbnails
+            # through our own domain. Try the synced thumbnail URL first,
+            # then Instagram's public media endpoint for the permalink.
+            thumb_url, ig_url = db.get_video_thumbnail(int(m_thumb.group(1)))
+            candidates = []
+            host = urllib.parse.urlparse(thumb_url).netloc
+            if thumb_url and (host.endswith("cdninstagram.com") or host.endswith("fbcdn.net")):
+                candidates.append(thumb_url)
+            m_code = re.search(r"instagram\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)", ig_url or "")
+            if m_code:
+                candidates.append(
+                    f"https://www.instagram.com/p/{m_code.group(1)}/media/?size=l"
+                )
+            data = None
+            ctype = "image/jpeg"
+            for cand in candidates:
+                try:
+                    req = urllib.request.Request(
+                        cand,
+                        headers={
+                            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+                            "Accept": "image/avif,image/webp,image/jpeg,image/png,*/*",
+                            "Referer": "https://www.instagram.com/",
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=10) as resp:
+                        got = resp.read(2_000_000)
+                        got_type = resp.headers.get_content_type() or ""
+                    if got and got_type.startswith("image/"):
+                        data, ctype = got, got_type
+                        break
+                except Exception:
+                    continue
+            if not data:
                 return self._send_json(502, {"error": "Thumbnail unavailable"})
             self.send_response(200)
             self.send_header("Content-Type", ctype)

@@ -833,13 +833,17 @@ def get_snapshots_for_csv() -> List[Dict[str, Any]]:
             conn.close()
 
 
-def get_video_thumbnail(video_id: int) -> str:
+def get_video_thumbnail(video_id: int):
+    """Return (thumbnail_url, instagram_url) for the thumbnail proxy."""
     with _LOCK:
         conn = _connect()
         try:
             row = conn.execute(
-                "SELECT thumbnail_url FROM videos WHERE id = ? AND is_active = 1", (video_id,)
+                "SELECT thumbnail_url, instagram_url FROM videos WHERE id = ? AND is_active = 1",
+                (video_id,),
             ).fetchone()
-            return str(row["thumbnail_url"] or "") if row else ""
+            if not row:
+                return "", ""
+            return str(row["thumbnail_url"] or ""), str(row["instagram_url"] or "")
         finally:
             conn.close()
