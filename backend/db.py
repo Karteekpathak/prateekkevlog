@@ -847,3 +847,25 @@ def get_video_thumbnail(video_id: int):
             return str(row["thumbnail_url"] or ""), str(row["instagram_url"] or "")
         finally:
             conn.close()
+
+
+def get_thumbnail_by_code(code: str):
+    """Return (thumbnail_url, instagram_url) for an Instagram shortcode.
+
+    Shortcodes never change, unlike row ids (which shift when the free-tier
+    database resets), so thumbnail URLs keyed by shortcode can be cached
+    forever without ever showing another post's photo.
+    """
+    with _LOCK:
+        conn = _connect()
+        try:
+            row = conn.execute(
+                "SELECT thumbnail_url, instagram_url FROM videos "
+                "WHERE is_active = 1 AND instagram_url LIKE ?",
+                ("%" + code + "%",),
+            ).fetchone()
+            if not row:
+                return "", ""
+            return str(row["thumbnail_url"] or ""), str(row["instagram_url"] or "")
+        finally:
+            conn.close()

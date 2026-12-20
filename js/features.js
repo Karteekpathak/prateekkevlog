@@ -6,6 +6,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
+  var thumbUrl = function (v) { var m = /instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/.exec(v.instagram_url || ""); return "/thumb/" + (m ? m[1] : v.id); };
   var fmt = function (n) { return Number(n || 0).toLocaleString("en-IN"); };
 
   // Share button
@@ -69,7 +70,7 @@
         .sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); })
         .slice(0, galImgs.length);
       galPicks.forEach(function (v, i) {
-        galImgs[i].src = "/thumb/" + v.id;
+        galImgs[i].src = thumbUrl(v);
         galImgs[i].alt = v.title || "Prateekkevlog reel";
       });
 
@@ -82,7 +83,7 @@
       if (bestEl) {
         bestEl.innerHTML =
           '<a class="best-reel" href="' + esc(best.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
-          (best.thumbnail_url ? '<img src="' + "/thumb/" + best.id + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />' : "") +
+          (best.thumbnail_url ? '<img src="' + thumbUrl(best) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />' : "") +
           '<span class="best-badge">Sabse zyada dekhi gayi reel</span>' +
           '<span class="best-meta"><strong>' + esc(best.title) + "</strong>" +
           "<small>" + fmt(best.views) + " views · " + fmt(best.reach) + " reach · " + fmt(best.likes) + " likes</small></span></a>";
@@ -94,7 +95,7 @@
         grid.innerHTML = videos.map(function (v) {
           return '<a class="reel-card" data-title="' + esc((v.title || "").toLowerCase()) + '" data-views="' + (v.views || 0) + '" href="' + esc(v.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
             (v.thumbnail_url
-              ? '<img src="' + "/thumb/" + v.id + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
+              ? '<img src="' + thumbUrl(v) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
               : '<span class="reel-noimg">Prateekkevlog</span>') +
             '<span class="reel-meta"><strong>' + esc(v.title) + "</strong>" +
             "<small>▶ " + fmt(v.views) + " · ♥ " + fmt(v.likes) + "</small></span>" +

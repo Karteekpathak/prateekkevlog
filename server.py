@@ -81,6 +81,10 @@ def _fetch_public_ig_stats(profile_url: str) -> Tuple[int, int, int]:
     return to_int(f_m.group(1)), to_int(p_m.group(1)), to_int(fg_m.group(1))
 
 
+_THUMB_CACHE = {}
+_THUMB_CACHE_LOCK = threading.Lock()
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "PrateekkevlogServer/1.0"
 
@@ -211,12 +215,28 @@ class Handler(BaseHTTPRequestHandler):
             payload = db.get_public_site_data(visitor_hash=vhash)
             return self._send_json(200, payload, extra_cookies=[vcookie] if vcookie else None)
 
-        m_thumb = re.match(r"^/thumb/(\d+)$", path)
+        m_thumb = re.match(r"^/thumb/([A-Za-z0-9_-]+)$", path)
         if m_thumb:
             # Instagram CDN blocks hotlinking, so serve reel thumbnails
             # through our own domain. Try the synced thumbnail URL first,
             # then Instagram's public media endpoint for the permalink.
-            thumb_url, ig_url = db.get_video_thumbnail(int(m_thumb.group(1)))
+            vid = m_thumb.group(1)
+            with _THUMB_CACHE_LOCK:
+                cached = _THUMB_CACHE.get(vid)
+            if cached:
+                data, ctype = cached
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=86400, immutable")
+                self._security_headers(is_api=False)
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if vid.isdigit():
+                thumb_url, ig_url = db.get_video_thumbnail(int(vid))
+            else:
+                thumb_url, ig_url = db.get_thumbnail_by_code(vid)
             candidates = []
             host = urllib.parse.urlparse(thumb_url).netloc
             if thumb_url and (host.endswith("cdninstagram.com") or host.endswith("fbcdn.net")):
@@ -249,10 +269,14 @@ class Handler(BaseHTTPRequestHandler):
                     continue
             if not data:
                 return self._send_json(502, {"error": "Thumbnail unavailable"})
+            with _THUMB_CACHE_LOCK:
+                if len(_THUMB_CACHE) > 60:
+                    _THUMB_CACHE.clear()
+                _THUMB_CACHE[vid] = (data, ctype)
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "public, max-age=86400, immutable")
             self._security_headers(is_api=False)
             self.end_headers()
             self.wfile.write(data)
