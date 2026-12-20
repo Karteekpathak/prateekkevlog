@@ -60,6 +60,18 @@
         if (live[k]) el.textContent = fmt(live[k]);
       });
 
+      // Gallery: always 3 different, best-performing reel photos (auto-updates
+      // as new reels come in, never repeats the same pic)
+      var galImgs = document.querySelectorAll(".gallery img");
+      var galPicks = videos.slice()
+        .sort(function (a, b) { return (b.views || 0) - (a.views || 0); })
+        .filter(function (v) { return v.thumbnail_url; })
+        .slice(0, galImgs.length);
+      galPicks.forEach(function (v, i) {
+        galImgs[i].src = "/thumb/" + v.id;
+        galImgs[i].alt = v.title || "Prateekkevlog reel";
+      });
+
       if (!videos.length) return;
       var sorted = videos.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
       var best = sorted[0];

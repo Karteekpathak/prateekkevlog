@@ -1711,3 +1711,10 @@ img, svg, iframe, video { max-width: 100%; }
     linear-gradient(140deg, #17171f, #0c0c10);
 }
 .reel-card { background: linear-gradient(160deg, #17171f, #0c0c10); }
+
+
+/* High-quality photo enhancement (auto-applied to every reel/gallery photo) */
+.best-reel img, .reel-card img, .gallery img, .hero-visual > img {
+  filter: saturate(1.14) contrast(1.07) brightness(1.03);
+  image-rendering: auto;
+}
