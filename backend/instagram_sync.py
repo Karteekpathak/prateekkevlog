@@ -31,7 +31,22 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import config, db
 
-GRAPH_BASE = "https://graph.instagram.com/v21.0"
+GRAPH_INSTAGRAM = "https://graph.instagram.com/v21.0"
+GRAPH_FACEBOOK = "https://graph.facebook.com/v21.0"
+
+
+def _graph_base(token: str) -> str:
+    """Pick the API host that matches the token type.
+
+    Tokens from "API setup with Instagram login" (IGAA.../IGQVJ...) work on
+    graph.instagram.com. Newer Meta apps only offer "API setup with Unified
+    login", whose system-user tokens (EAA...) work on graph.facebook.com and
+    never expire. Sending a token to the wrong host fails with
+    "Invalid OAuth access token - Cannot parse access token".
+    """
+    if token.startswith("EAA"):
+        return GRAPH_FACEBOOK
+    return GRAPH_INSTAGRAM
 REFRESH_URL = "https://graph.instagram.com/refresh_access_token"
 _SYNC_LOCK = threading.Lock()
 
@@ -173,7 +188,7 @@ def _get_json_url(url: str, token: str) -> Dict[str, Any]:
 
 
 def _get_json(path: str, params: Dict[str, str], token: str) -> Dict[str, Any]:
-    url = f"{GRAPH_BASE}/{path}"
+    url = f"{_graph_base(token)}/{path}"
     if params:
         url += "?" + urllib.parse.urlencode(params)
     return _get_json_url(url, token)
@@ -208,7 +223,10 @@ def _fetch_media(user_id: str, token: str, max_items: int = 200) -> List[Dict[st
         if not next_url or len(items) >= max_items:
             break
         parsed = urllib.parse.urlparse(next_url)
-        if parsed.scheme != "https" or parsed.netloc != "graph.instagram.com":
+        if parsed.scheme != "https" or parsed.netloc not in (
+            "graph.instagram.com",
+            "graph.facebook.com",
+        ):
             break
         payload = _get_json_url(next_url, token)
     return items[:max_items]
@@ -273,6 +291,8 @@ def _parse_iso(value: Optional[str]) -> Optional[datetime]:
 
 
 def _maybe_refresh_token(token: str) -> None:
+    if _graph_base(token) == GRAPH_FACEBOOK:
+        return  # Unified-login system-user tokens never expire
     now = datetime.now(timezone.utc)
     last_attempt = _parse_iso(db.get_setting(_K_TOKEN_REFRESH_ATTEMPT_AT))
     last_refreshed = _parse_iso(db.get_setting(_K_TOKEN_REFRESHED_AT))
