@@ -1810,3 +1810,50 @@ img { decoding: async; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Animated background — halka aur smooth (sirf transform, GPU par chalta hai) */
+body::before, body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  width: 55vmax; height: 55vmax; border-radius: 50%;
+  filter: blur(70px); opacity: .5; will-change: transform;
+}
+body::before {
+  top: -18vmax; left: -14vmax;
+  background: radial-gradient(circle, rgba(246,196,83,.55), transparent 65%);
+  animation: orb-drift-a 22s ease-in-out infinite alternate !important;
+}
+body::after {
+  bottom: -20vmax; right: -14vmax;
+  background: radial-gradient(circle, rgba(125,211,252,.45), transparent 65%);
+  animation: orb-drift-b 26s ease-in-out infinite alternate !important;
+}
+[data-theme="light"] body::before { background: radial-gradient(circle, rgba(246,196,83,.5), transparent 65%); }
+[data-theme="light"] body::after { background: radial-gradient(circle, rgba(249,168,212,.45), transparent 65%); }
+@keyframes orb-drift-a {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to   { transform: translate3d(9vmax,7vmax,0) scale(1.18); }
+}
+@keyframes orb-drift-b {
+  from { transform: translate3d(0,0,0) scale(1.12); }
+  to   { transform: translate3d(-8vmax,-6vmax,0) scale(.94); }
+}
+/* Sunehre chamakte kan (stars) — upar halki si parat */
+.bg-stars {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+.bg-stars span {
+  position: absolute; bottom: -12px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(246,196,83,.95), rgba(246,196,83,0) 70%);
+  animation: star-rise linear infinite; will-change: transform, opacity;
+}
+@keyframes star-rise {
+  0% { transform: translate3d(0,0,0); opacity: 0; }
+  12% { opacity: .9; }
+  88% { opacity: .7; }
+  100% { transform: translate3d(3vw,-108vh,0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .bg-stars span { animation: none !important; }
+  .bg-stars { display: none; }
+}

@@ -35,3 +35,24 @@
     io.observe(el);
   });
 })();
+
+
+// Background ke sunehre kan — halke, smooth, phone par kam
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div");
+  box.className = "bg-stars";
+  box.setAttribute("aria-hidden", "true");
+  var count = window.innerWidth < 700 ? 16 : 30;
+  for (var i = 0; i < count; i++) {
+    var st = document.createElement("span");
+    var size = 3 + Math.random() * 6;
+    st.style.width = size + "px";
+    st.style.height = size + "px";
+    st.style.left = Math.random() * 100 + "vw";
+    st.style.animationDuration = 11 + Math.random() * 14 + "s";
+    st.style.animationDelay = -Math.random() * 20 + "s";
+    box.appendChild(st);
+  }
+  document.body.appendChild(box);
+})();
