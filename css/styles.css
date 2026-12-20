@@ -1460,3 +1460,99 @@ html[data-curl="dark"]::view-transition-new(root) {
   from { transform: scale(0.985); filter: brightness(0.92); }
   to { transform: scale(1); filter: brightness(1); }
 }
+
+/* ============================================================
+   Responsive polish: phone / tablet / Mac / Windows (2026-12-20)
+   ============================================================ */
+
+/* No sideways scroll anywhere, ever */
+html, body { overflow-x: clip; }
+img, svg, iframe, video { max-width: 100%; }
+
+/* Big screens (Mac / Windows): use the space, keep it centred */
+@media (min-width: 1400px) {
+  :root { --max-w: 1240px; }
+  .hero-title { font-size: clamp(3.6rem, 4vw, 4.4rem); }
+}
+
+/* Tablet (iPad etc.): roomy two-column where it fits */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .container { width: min(100% - 2.5rem, var(--max-w)); }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-visual { max-width: 460px; }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .hero { padding-top: 1rem; }
+  .hero-grid { padding: 1.15rem; border-radius: 20px; }
+  .hero-title { font-size: clamp(2rem, 10.5vw, 2.6rem); }
+  .hero-ctas .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; }
+  .hero-visual { aspect-ratio: 4 / 4.4; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+  .kpi-card { padding: 0.9rem; }
+  .section { padding-block: 1.6rem; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+  .mode-switch, .metric-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .mode-switch::-webkit-scrollbar, .metric-tabs::-webkit-scrollbar { display: none; }
+  .panel { padding: 1rem; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  table { min-width: 520px; }
+  th, td { padding: 0.65rem 0.75rem; }
+  /* 16px inputs stop iPhone Safari auto-zooming on tap */
+  .input, input, textarea, select { font-size: 16px; }
+  .btn, .chip, .metric-tab, .mode-switch button { min-height: 42px; }
+  .footer-inner { flex-direction: column; gap: 0.6rem; text-align: center; }
+  .footer-links { justify-content: center; flex-wrap: wrap; }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .brand small { display: none; }
+}
+
+/* Mobile bottom navigation */
+.bottom-nav { display: none; }
+@media (max-width: 640px) {
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 150;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 18px;
+    border: 1px solid var(--border-gold);
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .bottom-nav a {
+    flex: 1;
+    text-align: center;
+    padding: 0.55rem 0.2rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+  }
+  .bottom-nav a:active { transform: scale(0.94); background: var(--gold); color: var(--ink); }
+}
+
+/* Nice scrollbar on Mac/Windows, gold selection everywhere */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-soft); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--gold) 55%, var(--bg-soft)); border-radius: 99px; }
+::selection { background: var(--gold); color: var(--ink); }
+
+/* Hover effects only where a real mouse exists (no sticky hover on touch) */
+@media (hover: none) {
+  .kpi-card:hover, .chip:hover { transform: none; box-shadow: none; }
+  .btn:hover::after { left: -80%; }
+}
