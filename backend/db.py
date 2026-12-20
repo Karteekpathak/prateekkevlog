@@ -831,3 +831,15 @@ def get_snapshots_for_csv() -> List[Dict[str, Any]]:
             return [dict(r) for r in rows]
         finally:
             conn.close()
+
+
+def get_video_thumbnail(video_id: int) -> str:
+    with _LOCK:
+        conn = _connect()
+        try:
+            row = conn.execute(
+                "SELECT thumbnail_url FROM videos WHERE id = ? AND is_active = 1", (video_id,)
+            ).fetchone()
+            return str(row["thumbnail_url"] or "") if row else ""
+        finally:
+            conn.close()

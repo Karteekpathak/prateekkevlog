@@ -211,6 +211,30 @@ class Handler(BaseHTTPRequestHandler):
             payload = db.get_public_site_data(visitor_hash=vhash)
             return self._send_json(200, payload, extra_cookies=[vcookie] if vcookie else None)
 
+        m_thumb = re.match(r"^/thumb/(\d+)$", path)
+        if m_thumb:
+            # Instagram CDN blocks hotlinking from some browsers, so serve
+            # reel thumbnails through our own domain.
+            url = db.get_video_thumbnail(int(m_thumb.group(1)))
+            host = urllib.parse.urlparse(url).netloc
+            if not url or not (host.endswith("cdninstagram.com") or host.endswith("fbcdn.net")):
+                return self._send_json(404, {"error": "No thumbnail"})
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    data = resp.read(2_000_000)
+                    ctype = resp.headers.get_content_type() or "image/jpeg"
+            except Exception:
+                return self._send_json(502, {"error": "Thumbnail unavailable"})
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self._security_headers(is_api=False)
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path == "/api/auth/me":
             tok = self._get_cookie(config.SESSION_COOKIE)
             session = auth.verify_session_token(tok)

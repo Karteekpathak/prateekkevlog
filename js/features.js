@@ -69,7 +69,7 @@
       if (bestEl) {
         bestEl.innerHTML =
           '<a class="best-reel" href="' + esc(best.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
-          (best.thumbnail_url ? '<img src="' + esc(best.thumbnail_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />' : "") +
+          (best.thumbnail_url ? '<img src="' + "/thumb/" + best.id + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />' : "") +
           '<span class="best-badge">Sabse zyada dekhi gayi reel</span>' +
           '<span class="best-meta"><strong>' + esc(best.title) + "</strong>" +
           "<small>" + fmt(best.views) + " views · " + fmt(best.reach) + " reach · " + fmt(best.likes) + " likes</small></span></a>";
@@ -81,7 +81,7 @@
         grid.innerHTML = videos.map(function (v) {
           return '<a class="reel-card" href="' + esc(v.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
             (v.thumbnail_url
-              ? '<img src="' + esc(v.thumbnail_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
+              ? '<img src="' + "/thumb/" + v.id + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
               : '<span class="reel-noimg">Prateekkevlog</span>') +
             '<span class="reel-meta"><strong>' + esc(v.title) + "</strong>" +
             "<small>▶ " + fmt(v.views) + " · ♥ " + fmt(v.likes) + "</small></span></a>";
