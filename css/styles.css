@@ -1317,3 +1317,59 @@ textarea.input {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ============================================================
+   Attractive animated background — dark & light (2026-12-20)
+   ============================================================ */
+
+/* Dark mode: deep black-navy with gold, blue and pink glows + dot grid */
+body {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.045) 1px, transparent 1.4px),
+    radial-gradient(ellipse 70% 45% at 85% -5%, rgba(250, 204, 21, 0.20), transparent 60%),
+    radial-gradient(ellipse 55% 40% at -10% 30%, rgba(56, 189, 248, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 110% 75%, rgba(251, 113, 133, 0.12), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 115%, rgba(245, 158, 11, 0.14), transparent 60%),
+    linear-gradient(160deg, #0b0b12 0%, #08080a 45%, #0d0a14 100%);
+  background-size: 26px 26px, 140% 140%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  background-attachment: fixed;
+  animation: bg-drift 26s ease-in-out infinite alternate;
+}
+
+/* Light mode: warm cream with soft gold, sky and rose glows + dot grid */
+[data-theme="light"] body {
+  background:
+    radial-gradient(circle, rgba(120, 90, 0, 0.07) 1px, transparent 1.4px),
+    radial-gradient(ellipse 70% 45% at 85% -5%, rgba(250, 204, 21, 0.38), transparent 60%),
+    radial-gradient(ellipse 55% 40% at -10% 30%, rgba(125, 211, 252, 0.35), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 110% 75%, rgba(253, 186, 211, 0.38), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 115%, rgba(253, 224, 171, 0.45), transparent 60%),
+    linear-gradient(160deg, #fffdf4 0%, #f8f7f3 45%, #fdf4ec 100%);
+  background-size: 26px 26px, 140% 140%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  background-attachment: fixed;
+}
+
+@keyframes bg-drift {
+  from { background-position: 0 0, 0% 0%, 0% 0%, 100% 100%, 50% 100%, 0 0; }
+  to { background-position: 0 0, 18% 12%, 10% 20%, 82% 80%, 42% 88%, 0 0; }
+}
+
+/* Glassy cards so the background glows through slightly */
+.hero-grid, .kpi-card, .panel, .table-wrap {
+  background-color: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.hero-grid {
+  background-image: radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.16), transparent 50%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .hero-grid {
+  box-shadow: 0 24px 50px rgba(180, 140, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Topbar glass */
+.topbar {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
