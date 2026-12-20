@@ -43,10 +43,10 @@
   var box = document.createElement("div");
   box.className = "bg-stars";
   box.setAttribute("aria-hidden", "true");
-  var count = window.innerWidth < 700 ? 16 : 30;
+  var count = window.innerWidth < 700 ? 26 : 46;
   for (var i = 0; i < count; i++) {
     var st = document.createElement("span");
-    var size = 3 + Math.random() * 6;
+    var size = 4 + Math.random() * 9;
     st.style.width = size + "px";
     st.style.height = size + "px";
     st.style.left = Math.random() * 100 + "vw";
@@ -55,4 +55,13 @@
     box.appendChild(st);
   }
   document.body.appendChild(box);
+})();
+
+
+// Aurora patti background me
+(function () {
+  var a = document.createElement("div");
+  a.className = "aurora";
+  a.setAttribute("aria-hidden", "true");
+  document.body.appendChild(a);
 })();
