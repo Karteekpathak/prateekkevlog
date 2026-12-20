@@ -220,6 +220,35 @@
         contact.parentNode.insertBefore(wall, contact);
       }
 
+      // ---- Earning sections: collab price, services, affiliate, digital, shoutout ----
+      var contactEl = document.getElementById("contact");
+      if (contactEl && !document.getElementById("earnSection")) {
+        var dm = "https://www.instagram.com/prateekkevlog/";
+        function card(emoji, title, price, desc, btn) {
+          return '<div class="earn-card"><div class="earn-emoji">' + emoji + "</div><h3>" + title +
+            '</h3><div class="earn-price">' + price + "</div><p>" + desc + "</p>" +
+            '<a class="earn-btn" href="' + dm + '" target="_blank" rel="noopener noreferrer">' + btn + "</a></div>";
+        }
+        var earn = document.createElement("section");
+        earn.id = "earnSection"; earn.className = "section";
+        earn.innerHTML = '<div class="container"><h2>Kaam Karna Hai? 💼</h2>' +
+          '<p class="earn-sub">Brand collab, video editing ya promotion — sab ke liye Instagram par DM karo, jawab jaldi milega.</p>' +
+          '<h3 class="earn-head">🤝 Brand Collab Price</h3><div class="earn-grid">' +
+          card("📱", "1 Story Promotion", "₹199", "Aapke brand ki story meri Instagram story me, 24 ghante ke liye.", "DM karo") +
+          card("🎬", "1 Reel Promotion", "₹499", "Aapki dukaan/product par ek poori reel, meri awaaz aur style me.", "DM karo") +
+          card("👑", "Combo Pack", "₹999", "1 reel + 3 story + site par brand ka naam. Sabse best deal!", "DM karo") +
+          '</div><h3 class="earn-head">✂️ Meri Services</h3><div class="earn-grid">' +
+          card("🎞️", "Reel Editing", "₹299 se", "Aapki video ko professional reel bana dunga — captions, music, effects ke saath.", "Order karo") +
+          card("🏪", "Shop Promo Video", "₹999 se", "Dukaan, cafe ya coaching ke liye mast promo video jo customers laye.", "Order karo") +
+          card("🎂", "Birthday / Status Video", "₹199 se", "Birthday, anniversary ya WhatsApp status ke liye khaas video.", "Order karo") +
+          '</div><h3 class="earn-head">📣 Shoutout & Seekho</h3><div class="earn-grid">' +
+          card("📣", "Shoutout", "₹99 se", "Apna page meri story/reel me promote karwao, naye followers pao.", "Book karo") +
+          card("📚", "Mobile Se Reel Seekho", "₹149", "Meri khaas guide — mobile se professional reel banana, step by step. Jald aa rahi hai!", "Interest batao") +
+          card("🛒", "Meri Pasand Ka Samaan", "Creator gear", "Ring light, mic, tripod — jo samaan main khud use karta hu, uski list jald yahan aayegi.", "DM me pucho") +
+          "</div></div>";
+        contactEl.parentNode.insertBefore(earn, contactEl);
+      }
+
     })
     .catch(function () {});
 })();
