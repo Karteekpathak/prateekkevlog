@@ -116,7 +116,7 @@
       if (goal && !document.getElementById("dailyQuote")) {
         var day = Math.floor(Date.now() / 86400000);
         var q = document.createElement("div");
-        q.id = "dailyQuote"; q.className = "daily-quote reveal visible";
+        q.id = "dailyQuote"; q.className = "daily-quote";
         q.innerHTML = "<small>AAJ KI DIL KI BAAT</small><p>“" + QUOTES[day % QUOTES.length] + "”</p>";
         goal.parentNode.insertBefore(q, goal.nextSibling);
       }
@@ -137,7 +137,7 @@
         (dq || goal).parentNode.insertBefore(lb, (dq || goal).nextSibling);
       }
 
-      var followers = (data.profile && data.profile.followers) || 0;
+      // followers upar se aata hai
       var milestones = [1000, 500, 100, 50];
       for (var mi = 0; mi < milestones.length; mi++) {
         if (followers >= milestones[mi]) {
