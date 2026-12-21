@@ -121,7 +121,7 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                             r.get("type") if r.get("type") in ("Reel", "Post", "Short") else "Post",
                             str(r.get("instagram_url") or "")[:300],
                             str(r.get("timestamp") or "")[:40],
-                            str(r.get("thumbnail_url") or "")[:500],
+                            str(r.get("thumbnail_url") or "")[:2000],
                             max(0, int(views)) if views is not None else int(existing["views"]),
                             max(0, int(reach)) if reach is not None else int(existing["reach"]),
                             max(0, int(r.get("likes") or 0)),
@@ -150,7 +150,7 @@ def upsert_instagram_media(rows: List[Dict[str, Any]]) -> None:
                             now,
                             media_id,
                             str(r.get("timestamp") or "")[:40],
-                            str(r.get("thumbnail_url") or "")[:500],
+                            str(r.get("thumbnail_url") or "")[:2000],
                         ),
                     )
 

@@ -37,6 +37,7 @@ MEDIA = {
             "timestamp": "2026-12-19T10:00:00+0000",
             "like_count": 9,
             "comments_count": 2,
+            "thumbnail_url": "https://scontent-den2-1.cdninstagram.com/v/t51.82787-15/x_n.jpg?stp=dst-jpg_e35_tt6&" + "a=b&" * 160 + "oh=00_AQTestHash&oe=6B2E3015",
         },
         {
             "id": "m2",
@@ -101,6 +102,10 @@ def main() -> None:
     assert titles == ["Dil ki baat", "Portrait", "First vlog"], titles
     assert [v["views"] for v in data["videos"]] == [500, 120, 300]
     assert [v["likes"] for v in data["videos"]] == [9, 4, 6]
+    # Signed CDN thumbnail URLs exceed 500 chars; truncating them breaks
+    # the URL hash ("Bad URL hash") and every thumbnail fails to load.
+    thumb = data["videos"][0]["thumbnail_url"]
+    assert len(thumb) > 500 and thumb.endswith("oe=6B2E3015"), thumb
     assert data["sync"]["configured"] is True
     assert data["sync"]["status"] == "ok"
     snap = data["history"][-1]

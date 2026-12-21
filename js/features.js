@@ -7,7 +7,23 @@
     });
   };
   var thumbUrl = function (v) { var m = /instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/.exec(v.instagram_url || ""); return "/thumb/" + (m ? m[1] : v.id); };
+  // Fallback if our /thumb proxy fails: Instagram's public media endpoint
+  // redirects the browser straight to the real photo (no login needed).
+  var mediaUrl = function (v) { var m = /instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/.exec(v.instagram_url || ""); return m ? "https://www.instagram.com/p/" + m[1] + "/media/?size=l" : ""; };
   var fmt = function (n) { return Number(n || 0).toLocaleString("en-IN"); };
+
+  // Thumbnail chain: /thumb proxy -> Instagram media endpoint -> original
+  // site photo (gallery) / gradient placeholder (reels). Never a broken img.
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    var fb = img.getAttribute("data-fallback");
+    if (fb && img.src !== fb) { img.removeAttribute("data-fallback"); img.src = fb; return; }
+    var orig = img.getAttribute("data-original");
+    if (orig && img.src.indexOf(orig) === -1) { img.removeAttribute("data-original"); img.src = orig; return; }
+    if (img.classList.contains("reel-thumb")) img.outerHTML = '<span class="reel-noimg">Prateekkevlog</span>';
+    else if (img.classList.contains("best-thumb")) img.remove();
+  }, true);
 
   // Share button
   var shareBtn = document.getElementById("shareBtn");
@@ -70,6 +86,9 @@
         .sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); })
         .slice(0, galImgs.length);
       galPicks.forEach(function (v, i) {
+        galImgs[i].setAttribute("data-original", galImgs[i].getAttribute("src") || "");
+        if (mediaUrl(v)) galImgs[i].setAttribute("data-fallback", mediaUrl(v));
+        galImgs[i].referrerPolicy = "no-referrer";
         galImgs[i].src = thumbUrl(v);
         galImgs[i].alt = v.title || "Prateekkevlog reel";
       });
@@ -83,7 +102,7 @@
       if (bestEl) {
         bestEl.innerHTML =
           '<a class="best-reel" href="' + esc(best.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
-          (best.thumbnail_url ? '<img src="' + thumbUrl(best) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />' : "") +
+          (best.thumbnail_url ? '<img class="best-thumb" src="' + thumbUrl(best) + '" data-fallback="' + esc(mediaUrl(best)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" />' : "") +
           '<span class="best-badge">Sabse zyada dekhi gayi reel</span>' +
           '<span class="best-meta"><strong>' + esc(best.title) + "</strong>" +
           "<small>" + fmt(best.views) + " views · " + fmt(best.reach) + " reach · " + fmt(best.likes) + " likes</small></span></a>";
@@ -95,7 +114,7 @@
         grid.innerHTML = videos.map(function (v) {
           return '<a class="reel-card" data-title="' + esc((v.title || "").toLowerCase()) + '" data-views="' + (v.views || 0) + '" href="' + esc(v.instagram_url) + '" target="_blank" rel="noopener noreferrer">' +
             (v.thumbnail_url
-              ? '<img src="' + thumbUrl(v) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;reel-noimg&quot;>Prateekkevlog</span>\'" />'
+              ? '<img class="reel-thumb" src="' + thumbUrl(v) + '" data-fallback="' + esc(mediaUrl(v)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" />'
               : '<span class="reel-noimg">Prateekkevlog</span>') +
             '<span class="reel-meta"><strong>' + esc(v.title) + "</strong>" +
             "<small>▶ " + fmt(v.views) + " · ♥ " + fmt(v.likes) + "</small></span>" +
