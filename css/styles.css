@@ -142,6 +142,19 @@ textarea:focus-visible {
   opacity: 0.94;
 }
 
+/* Crimson portfolio CTA (matches the crimson-neon portfolio page) */
+.btn-crimson {
+  background: linear-gradient(135deg, #ff0022, #b3001b);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(255, 0, 34, 0.32);
+}
+
+.btn-crimson:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+  box-shadow: 0 12px 32px rgba(255, 0, 34, 0.45);
+}
+
 .btn-soft {
   background: var(--bg-soft);
   border: 1px solid var(--border);
