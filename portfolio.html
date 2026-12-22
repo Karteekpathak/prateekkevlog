@@ -166,6 +166,12 @@
   .stats-note{text-align:center;color:var(--muted);font-size:14px;margin-top:20px}
   .stats-note a{color:#ff5c73;font-weight:700;text-decoration:none;padding:8px 2px}
   .stats-note a:hover{text-decoration:underline}
+.live-sync{max-width:960px;margin:20px auto 0;min-height:44px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;text-align:center;padding:10px 18px;border-radius:999px;background:rgba(18,18,18,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,0,34,.35);box-shadow:0 0 24px rgba(255,0,34,.12);color:var(--muted);font-size:13.5px;font-weight:600;letter-spacing:.02em}
+.live-sync .dot{color:var(--red);text-shadow:0 0 12px var(--glow);animation:livePulse 1.8s ease-in-out infinite}
+.live-sync b{color:#fff}
+.live-sync .live-title{color:#ff5c73;font-weight:800;letter-spacing:.14em;font-size:11.5px;text-transform:uppercase}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:760px){.live-sync{border-radius:20px;font-size:12.5px}}
   .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;perspective:1200px}
   @media(max-width:1020px){.bento{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.bento{grid-template-columns:1fr}}
@@ -402,7 +408,7 @@
         <div class="lbl">Runner-Up<br>UPRise 2026</div>
       </div>
       <div class="stat reveal">
-        <div class="num"><span data-count="1725" data-comma="1">1,725</span><em>+</em></div>
+        <div class="num"><span id="liveViews" data-count="1725" data-comma="1">1,725</span><em>+</em></div>
         <div class="lbl">Total Views<br>Instagram Par</div>
       </div>
       <div class="stat reveal">
@@ -410,7 +416,7 @@
         <div class="lbl">Website Challenge<br>@mkarteek.p</div>
       </div>
     </div>
-    <p class="stats-note reveal">Views 21 December 2026 tak ke hain — live stats <a href="https://prateekkevlog.onrender.com" target="_blank" rel="noopener">prateekkevlog.onrender.com</a> par milte hain.</p>
+    <div class="live-sync reveal" id="liveSync" role="status"><span class="dot">●</span><span class="live-title">AI Manager Live Sync</span><span id="liveSyncText">Live stats <b>prateekkevlog.onrender.com</b> se har 2 minute me update hote hain</span></div>
   </section>
 
   <section id="work">
@@ -976,13 +982,15 @@
     var target = parseFloat(el.getAttribute("data-count"));
     var comma = el.getAttribute("data-comma");
     function fmt(v){ return comma ? Math.round(v).toLocaleString("en-IN") : String(Math.round(v)); }
-    if (reduced) { el.textContent = fmt(target); return; }
+    el.dataset.counting = "1";
+    if (reduced) { el.textContent = fmt(target); delete el.dataset.counting; el.dataset.counted = "1"; return; }
     var start = null, dur = 1500;
     (function step(ts){
       if (!start) start = ts;
       var p = Math.min((ts - start) / dur, 1);
       el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
       if (p < 1) requestAnimationFrame(step);
+      else { delete el.dataset.counting; el.dataset.counted = "1"; }
     })(performance.now());
   }
   function fillSkill(skillEl){
@@ -1123,6 +1131,50 @@
   form.querySelectorAll("input,textarea").forEach(function(inp){
     inp.addEventListener("input", function(){ inp.closest(".field").classList.remove("err"); });
   });
+
+  /* ---------- AI Manager live sync (website API se, har 2 minute) ---------- */
+  (function liveSync(){
+    var stripText = document.getElementById("liveSyncText");
+    var viewsEl = document.getElementById("liveViews");
+    if (!stripText) return;
+    function fmt(n){ return Math.round(n).toLocaleString("en-IN"); }
+    function num(v){ var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+    function applyViews(total){
+      if (!viewsEl || !total) return;
+      viewsEl.setAttribute("data-count", String(Math.round(total)));
+      if (viewsEl.dataset.counting) { setTimeout(function(){ applyViews(total); }, 1700); return; }
+      if (viewsEl.dataset.counted) viewsEl.textContent = fmt(total);
+    }
+    function syncNow(attempt){
+      attempt = attempt || 0;
+      fetch("/api/site", {cache: "no-store", headers: {"Accept": "application/json"}})
+        .then(function(r){ if (!r.ok) throw new Error("sync"); return r.json(); })
+        .then(function(d){
+          var videos = (d && d.videos) || [];
+          var hist = (d && d.history && d.history.length) ? d.history[d.history.length - 1] : {};
+          var profile = (d && d.profile) || {};
+          var totals = videos.reduce(function(a, v){
+            a.views += num(v.views); a.likes += num(v.likes); return a;
+          }, {views: 0, likes: 0});
+          var views = totals.views || num(hist.views);
+          var likes = totals.likes || num(hist.likes);
+          var followers = num(profile.followers) || num(hist.followers);
+          var posts = num(profile.posts) || num(hist.posts) || videos.length;
+          if (!views && !followers) return;
+          applyViews(views);
+          var when = "";
+          var ts = d && d.sync && d.sync.last_sync_at;
+          if (ts) {
+            var dt = new Date(ts);
+            if (!isNaN(dt)) when = " — updated " + dt.toLocaleString("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"}) + " IST";
+          }
+          stripText.innerHTML = "<b>" + fmt(followers) + "</b> Followers · <b>" + fmt(views) + "</b> Views · <b>" + fmt(likes) + "</b> Likes · <b>" + fmt(posts) + "</b> Posts" + when;
+        })
+        .catch(function(){ if (attempt < 4) setTimeout(function(){ syncNow(attempt + 1); }, 2500 * (attempt + 1)); });
+    }
+    syncNow();
+    setInterval(function(){ if (!document.hidden) syncNow(0); }, 120000);
+  })();
 })();
 </script>
 </body>

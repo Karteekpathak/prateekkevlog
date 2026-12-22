@@ -35,7 +35,7 @@
         const syncEl = $("#apiSyncStatus");
         if (syncEl && me.ig_sync) {
           syncEl.textContent = me.ig_sync.configured
-            ? `Auto-sync ON hai (har ghante). Last sync: ${me.ig_sync.last_sync_at ? new Date(me.ig_sync.last_sync_at).toLocaleString("en-IN") : "abhi tak nahi"}${me.ig_sync.error ? " · Error: " + me.ig_sync.error : ""}`
+            ? `Auto-sync ON hai (har 10 minute). Last sync: ${me.ig_sync.last_sync_at ? new Date(me.ig_sync.last_sync_at).toLocaleString("en-IN") : "abhi tak nahi"}${me.ig_sync.error ? " · Error: " + me.ig_sync.error : ""}`
             : "Auto-sync abhi OFF hai — neeche Instagram User ID + Long-Lived Token daal kar ek baar sync karein, ya Render Environment me IG_USER_ID / IG_ACCESS_TOKEN set karein.";
         }
         $("#loginView").style.display = "none";

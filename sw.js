@@ -1,14 +1,17 @@
-/* Simple offline cache for prateekkevlog */
-const CACHE = "pkv-v1";
-const CORE = ["/", "/css/styles.css", "/js/app.js", "/js/animations.js", "/js/features.js", "/assets/images/prateek-dp.jpg"];
+/* Offline cache for prateekkevlog — sirf static assets.
+   /api/, /thumb/ aur /portfolio kabhi cache nahi: data/thumbnails
+   hamesha live aane chahiye, purani copy nahi dikhni chahiye. */
+const CACHE = "pkv-v3";
+const CORE = ["/css/styles.css", "/js/app.js", "/js/animations.js", "/js/features.js", "/assets/images/prateek-dp.jpg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || e.request.url.includes("/api/")) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/thumb/") || url.pathname === "/portfolio" || url.pathname === "/") return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {

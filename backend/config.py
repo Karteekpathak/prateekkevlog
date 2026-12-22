@@ -61,10 +61,10 @@ IG_USER_ID_ENV = os.environ.get("IG_USER_ID", "").strip()
 IG_ACCESS_TOKEN_ENV = os.environ.get("IG_ACCESS_TOKEN", "").strip()
 
 # Automatic Instagram sync: runs on startup, then every interval (default
-# 1 hour). Set IG_AUTO_SYNC=false to disable, IG_SYNC_INTERVAL_SECONDS to
+# 10 minutes). Set IG_AUTO_SYNC=false to disable, IG_SYNC_INTERVAL_SECONDS to
 # change the cadence (minimum 5 minutes to stay well inside API rate limits).
 IG_AUTO_SYNC = os.environ.get("IG_AUTO_SYNC", "true").lower() not in ("0", "false", "no")
 try:
-    IG_SYNC_INTERVAL_SECONDS = max(300, int(os.environ.get("IG_SYNC_INTERVAL_SECONDS", "3600")))
+    IG_SYNC_INTERVAL_SECONDS = max(300, int(os.environ.get("IG_SYNC_INTERVAL_SECONDS", "600")))
 except ValueError:
-    IG_SYNC_INTERVAL_SECONDS = 3600
+    IG_SYNC_INTERVAL_SECONDS = 600

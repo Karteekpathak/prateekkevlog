@@ -49,9 +49,26 @@
     navigator.serviceWorker.register("/sw.js").catch(function () {});
   }
 
-  fetch("/api/site")
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
+  var lastPayload = "";
+  function loadFeatures(attempt) {
+    attempt = attempt || 0;
+    fetch("/api/site", { cache: "no-store", headers: { "Accept": "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("site " + r.status); return r.json(); })
+      .then(function (d) {
+        var payload = JSON.stringify([d.profile, d.videos, d.history, d.sync]);
+        if (payload === lastPayload) return;
+        lastPayload = payload;
+        renderFeatures(d);
+      })
+      .catch(function () {
+        // Render cold-start / network hiccup: khud dobara try karo,
+        // visitor ko blank reels/thumbnails nahi dikhne chahiye.
+        if (attempt < 5) setTimeout(function () { loadFeatures(attempt + 1); }, 2000 * (attempt + 1));
+      });
+  }
+  loadFeatures(0);
+  setInterval(function () { if (!document.hidden) loadFeatures(0); }, 120000);
+  function renderFeatures(d) {
       var videos = (d.videos || []).filter(function (v) { return v.instagram_url; });
       var followers = (d.profile && d.profile.followers) || 0;
       // profile followers may live in history snapshot
@@ -268,6 +285,5 @@
         contactEl.parentNode.insertBefore(earn, contactEl);
       }
 
-    })
-    .catch(function () {});
+  }
 })();

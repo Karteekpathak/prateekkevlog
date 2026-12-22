@@ -361,7 +361,9 @@
       state.history = data.history || [];
       state.sync = data.sync || null;
     } catch {
-      state.backendLive = false;
+      // Ek failed refresh se pehle se dikh raha live data blank/static
+      // nahi hona chahiye; sirf pehli baar fail ho to static fallback.
+      if (!state.videos || !state.videos.length) state.backendLive = false;
     }
   }
 
