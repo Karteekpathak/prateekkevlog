@@ -1160,7 +1160,7 @@
           var likes = totals.likes || num(hist.likes);
           var followers = num(profile.followers) || num(hist.followers);
           var posts = num(profile.posts) || num(hist.posts) || videos.length;
-          if (!views && !followers) return;
+          if (!views) { if (attempt < 6) setTimeout(function(){ syncNow(attempt + 1); }, 10000); return; }
           applyViews(views);
           var when = "";
           var ts = d && d.sync && d.sync.last_sync_at;

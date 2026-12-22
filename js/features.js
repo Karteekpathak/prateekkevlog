@@ -55,6 +55,16 @@
     fetch("/api/site", { cache: "no-store", headers: { "Accept": "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("site " + r.status); return r.json(); })
       .then(function (d) {
+        var tv = (d.videos || []).reduce(function (s, v) { return s + (Number(v.views) || 0); }, 0);
+        if (tv > 0 && d.sync && d.sync.status === "ok") {
+          try { localStorage.setItem("pkv_last_site", JSON.stringify(d)); } catch (e) {}
+        } else {
+          try {
+            var cached = JSON.parse(localStorage.getItem("pkv_last_site") || "null");
+            if (cached && (cached.videos || []).some(function (v) { return Number(v.views) > 0; })) d = cached;
+          } catch (e) {}
+          setTimeout(function () { loadFeatures(0); }, 10000);
+        }
         var payload = JSON.stringify([d.profile, d.videos, d.history, d.sync]);
         if (payload === lastPayload) return;
         lastPayload = payload;

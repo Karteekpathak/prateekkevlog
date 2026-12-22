@@ -354,7 +354,19 @@
   async function loadBackendData() {
     if (location.protocol === "file:") return;
     try {
-      const data = await API.get("/api/site");
+      let data = await API.get("/api/site");
+      const totalViews = (data.videos || []).reduce((s, v) => s + (Number(v.views) || 0), 0);
+      if (totalViews > 0 && data.sync && data.sync.status === "ok") {
+        try { localStorage.setItem("pkv_last_site", JSON.stringify(data)); } catch {}
+      } else {
+        // Server restart ke baad kuch der seed data (0 views) aata hai.
+        // Tab purana sahi data dikhao, blank kabhi nahi.
+        try {
+          const cached = JSON.parse(localStorage.getItem("pkv_last_site") || "null");
+          if (cached && (cached.videos || []).some((v) => Number(v.views) > 0)) data = cached;
+        } catch {}
+        setTimeout(() => { loadBackendData().then(() => { renderProfile(); renderAnalytics(); }); }, 10000);
+      }
       state.backendLive = true;
       state.profile = data.profile;
       state.videos = data.videos || [];
